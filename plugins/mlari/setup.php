@@ -18,7 +18,7 @@ function plugin_mlari_upgrade() {
 
 /* Cuatro realms = cuatro roles MLARI. lib/auth.php lee cuáles tiene el usuario. */
 function mlari_setup_realms() {
-    $paginas = 'index.php,api.php,assistant.php,elementos.php,monitoreo.php,calidad.php,modelo.php,'
+    $paginas = 'index.php,panel_red.php,api.php,assistant.php,elementos.php,monitoreo.php,calidad.php,modelo.php,'
         . 'predicciones.php,alertas.php,episodios.php,episodio.php,acciones.php,intervenciones.php,'
         . 'atencion.php,incidentes.php,auditoria.php,exportacion.php,laboratorio.php,configuracion.php,asistente.php';
     api_plugin_register_realm('mlari', $paginas, 'MLARI — Acceso general (Investigador)', 1);
@@ -29,12 +29,14 @@ function mlari_setup_realms() {
 
 function mlari_assistant_head() {
     global $config;
+    if (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/plugins/mlari/')) return;
     if (!api_plugin_user_realm_auth('assistant.php')) return;
     echo '<link rel="stylesheet" href="' . html_escape($config['url_path']) . 'plugins/mlari/assets/assistant.css?v=4">';
     echo '<link rel="stylesheet" href="' . html_escape($config['url_path']) . 'plugins/mlari/assets/mlari.css?v=3">';
 }
 function mlari_assistant_bottom() {
     global $config;
+    if (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/plugins/mlari/')) return;
     if (!api_plugin_user_realm_auth('assistant.php')) return;
     $base = html_escape($config['url_path']) . 'plugins/mlari/';
     echo '<div id="mlari-assistant" data-api="' . $base . 'assistant.php" data-csrf="' . html_escape(csrf_get_tokens()) . '"></div>';

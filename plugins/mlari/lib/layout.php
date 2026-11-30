@@ -5,9 +5,10 @@ require_once __DIR__ . '/client.php';
 function mlari_encabezado(string $titulo, string $vista_activa): void {
     global $config;
     top_header();
+    echo '<link rel="stylesheet" href="assets/mlari.css?v=6">';
     $rol = html_escape(mlari_rol_actual());
     $secciones = array(
-        'index.php'=>'Resumen','elementos.php'=>'Elementos','monitoreo.php'=>'Monitoreo','calidad.php'=>'Calidad',
+        'index.php'=>'Resumen','panel_red.php'=>'Centro de red + Gemini','elementos.php'=>'Elementos','monitoreo.php'=>'Monitoreo','calidad.php'=>'Calidad',
         'modelo.php'=>'Modelo','predicciones.php'=>'Predicciones','alertas.php'=>'Alertas','episodios.php'=>'Episodios',
         'acciones.php'=>'Acciones','intervenciones.php'=>'Intervenciones','atencion.php'=>'Atención',
         'incidentes.php'=>'Incidentes','auditoria.php'=>'Auditoría','exportacion.php'=>'Exportación',
@@ -23,6 +24,11 @@ function mlari_encabezado(string $titulo, string $vista_activa): void {
 }
 
 function mlari_pie(): void {
+    global $config;
+    $base = html_escape($config['url_path']) . 'plugins/mlari/';
+    echo '<div id="mlari-assistant" data-api="' . $base . 'assistant.php" data-csrf="' . html_escape(csrf_get_tokens()) . '"></div>';
+    echo '<link rel="stylesheet" href="' . $base . 'assets/assistant.css?v=5">';
+    echo '<script defer src="' . $base . 'assets/assistant.js?v=5"></script>';
     echo '</main></div>';
     bottom_footer();
 }

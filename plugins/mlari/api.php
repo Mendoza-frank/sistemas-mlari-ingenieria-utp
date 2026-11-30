@@ -2,6 +2,7 @@
 include_once '../../include/auth.php';
 require_once __DIR__.'/lib/client.php';
 require_once __DIR__.'/lib/auth.php';
+require_once __DIR__.'/lib/data.php';
 $action=$_GET['action'] ?? 'snapshot';
 
 if ($action === 'exportar_proxy') {
@@ -27,14 +28,29 @@ if ($action === 'exportar_proxy') {
     exit;
 }
 
+if (!api_plugin_user_realm_auth('api.php')) { http_response_code(403); echo json_encode(['error'=>'Acceso denegado']); exit; }
+
+if ($action === 'report') {
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="mlari-dispositivos.csv"');
+    $salida = fopen('php://output', 'w');
+    fputcsv($salida, array('ID', 'Dispositivo', 'IP registrada', 'Estado', 'Último sondeo', 'Disponibilidad %'));
+    foreach (mlari_hosts() as $host) {
+        fputcsv($salida, array($host['id'], $host['name'], $host['hostname'], $host['state'], $host['last_updated'], $host['availability_percent']));
+    }
+    fclose($salida);
+    exit;
+}
+
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
-if (!api_plugin_user_realm_auth('api.php')) { http_response_code(403); echo json_encode(['error'=>'Acceso denegado']); exit; }
 
 try {
     if ($action === 'snapshot') {
-        $r = mlari_api_get('/elementos');
-        $data = $r['ok'] ? $r['datos'] : ['error'=>'MLARI Core no respondió'];
+        $data = mlari_snapshot();
+    } elseif ($action === 'device') {
+        $data = mlari_host_detail((int) get_filter_request_var('id'));
+        if ($data === null) { http_response_code(404); $data = ['error'=>'Dispositivo no encontrado']; }
     } else { http_response_code(404); $data=['error'=>'Acción desconocida']; }
     echo json_encode($data, JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE);
 } catch (Throwable $e) { http_response_code(500); echo json_encode(['error'=>'No se pudo consultar MLARI']); }

@@ -1,6 +1,7 @@
 <?php
 include_once '../../include/auth.php';
 require_once __DIR__ . '/lib/layout.php';
+require_once __DIR__ . '/lib/panel_red.php';
 if (!api_plugin_user_realm_auth('index.php')) { http_response_code(403); exit('Acceso denegado'); }
 
 mlari_encabezado('Resumen', 'index.php');
@@ -17,6 +18,8 @@ $lista_alertas = $alertas['ok'] ? $alertas['datos'] : [];
 $arriba = count(array_filter($lista_elementos, fn($e) => $e['activo']));
 $abiertos = count(array_filter($lista_episodios, fn($e) => !in_array($e['estado'], ['cerrado'])));
 ?>
+<?php mlari_panel_red(); ?>
+<h2>Resumen predictivo</h2>
 <div class="cards">
   <div class="card"><small>Elementos activos</small><strong><?php echo count($lista_elementos); ?></strong></div>
   <div class="card"><small>Episodios abiertos</small><strong><?php echo $abiertos; ?></strong></div>
