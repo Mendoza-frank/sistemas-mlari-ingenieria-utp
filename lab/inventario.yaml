@@ -1,0 +1,150 @@
+# Inventario de los 10 elementos del laboratorio EVE-NG.
+# `real.*` describe el equipo virtualizado real; `simulado.*` describe su
+# gemelo local (puerto propio) que se usa cuando el real no responde al
+# protocolo correspondiente. Las credenciales NUNCA van aquí: solo nombres
+# de variables de entorno (ver .env.example).
+#
+# Evidencia de conectividad real al momento de este sprint (ver
+# docs/AUDITORIA.md y CACTI_8_EQUIPOS_ESTADO.md): solo R8 responde ICMP;
+# ningún elemento tiene SNMP ni SSH real confirmados todavía.
+
+elementos:
+  - codigo: R7
+    nombre: ISP_PRINCIPAL_R7
+    tipo: router
+    real:
+      ip: 172.29.129.45
+      snmp_port: 161
+      ssh_port: 22
+      icmp_confirmado: false
+      snmp_confirmado: false
+      ssh_confirmado: false
+    simulado:
+      snmp_port: 16101
+      ssh_port: 12201
+
+  - codigo: R8
+    nombre: ISP_RESPALDO_R8
+    tipo: router
+    real:
+      ip: 172.29.129.118
+      snmp_port: 161
+      ssh_port: 22
+      icmp_confirmado: true
+      snmp_confirmado: false
+      ssh_confirmado: false
+    simulado:
+      snmp_port: 16102
+      ssh_port: 12202
+
+  - codigo: R14
+    nombre: SW_DISTRIBUCION_1_R14
+    tipo: switch
+    real:
+      ip: 10.10.10.31
+      snmp_port: 161
+      ssh_port: 22
+      icmp_confirmado: false
+      snmp_confirmado: false
+      ssh_confirmado: false
+    simulado:
+      snmp_port: 16103
+      ssh_port: 12203
+
+  - codigo: R13
+    nombre: SW_DISTRIBUCION_2_R13
+    tipo: switch
+    real:
+      ip: 10.10.10.32
+      snmp_port: 161
+      ssh_port: 22
+      icmp_confirmado: false
+      snmp_confirmado: false
+      ssh_confirmado: false
+    simulado:
+      snmp_port: 16104
+      ssh_port: 12204
+
+  - codigo: R1
+    nombre: SW_ACCESO_IZQUIERDO_R1
+    tipo: switch
+    real:
+      ip: 10.10.10.33
+      snmp_port: 161
+      ssh_port: 22
+      icmp_confirmado: false
+      snmp_confirmado: false
+      ssh_confirmado: false
+    simulado:
+      snmp_port: 16105
+      ssh_port: 12205
+
+  - codigo: R2
+    nombre: SW_ACCESO_DERECHO_R2
+    tipo: switch
+    real:
+      ip: 10.10.10.34
+      snmp_port: 161
+      ssh_port: 22
+      icmp_confirmado: false
+      snmp_confirmado: false
+      ssh_confirmado: false
+    simulado:
+      snmp_port: 16106
+      ssh_port: 12206
+
+  - codigo: MT1
+    nombre: MT_CLIENTE_IZQUIERDO
+    tipo: mikrotik
+    real:
+      ip: 10.10.10.10
+      snmp_port: 161
+      ssh_port: 22
+      icmp_confirmado: false
+      snmp_confirmado: false
+      ssh_confirmado: false
+    simulado:
+      snmp_port: 16107
+      ssh_port: 12207
+
+  - codigo: MT2
+    nombre: MT_CLIENTE_DERECHO
+    tipo: mikrotik
+    real:
+      ip: 10.10.10.20
+      snmp_port: 161
+      ssh_port: 22
+      icmp_confirmado: false
+      snmp_confirmado: false
+      ssh_confirmado: false
+    simulado:
+      snmp_port: 16108
+      ssh_port: 12208
+
+  - codigo: WAN1
+    nombre: ENLACE_WAN_R7_ISP_PRINCIPAL
+    tipo: enlace_wan
+    real:
+      ip: null
+      snmp_port: null
+      ssh_port: null
+      icmp_confirmado: false
+      snmp_confirmado: false
+      ssh_confirmado: false
+    simulado:
+      snmp_port: 16109
+      ssh_port: null
+
+  - codigo: WAN2
+    nombre: ENLACE_WAN_R8_ISP_RESPALDO
+    tipo: enlace_wan
+    real:
+      ip: null
+      snmp_port: null
+      ssh_port: null
+      icmp_confirmado: false
+      snmp_confirmado: false
+      ssh_confirmado: false
+    simulado:
+      snmp_port: 16110
+      ssh_port: null

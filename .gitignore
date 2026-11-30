@@ -46,6 +46,15 @@
 # Ignore Cacti config
 include/config.php
 
+# Local installation data and backups must not be published
+_downloads/
+*.sql.bak
+*backup*.sql
+php.ini.backup-*
+zoneinfo-package/
+zoneinfo-mariadb.zip
+zoneinfo-sha256sums.txt
+
 # Ignore Cacti log files/folders
 log/**
 
@@ -58,6 +67,8 @@ cache/**
 
 # Ignore Cacti plugin files/folders
 plugins/**
+!plugins/mlari/
+!plugins/mlari/**
 
 # Ignore Cacti resources files/folders
 resource/**
@@ -110,6 +121,29 @@ include/vendor/csrf/csrf-secret.php
 .omc/
 .worktrees/
 notepad.md
+
+# MLARI: secrets and local environment
+.env
+mlari-core/.env
+
+# MLARI: Python runtime artifacts (mlari-core, lab)
+mlari-core/**/__pycache__/
+mlari-core/.venv/
+lab/**/__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# MLARI: trained models are regenerated, not versioned
+mlari-core/models_store/*
+!mlari-core/models_store/.gitkeep
+
+# MLARI: runtime state of the simulated lab, regenerated on demand
+lab/estado_simulado.json
+
+# MLARI: never commit backups, exports, or raw db dumps
+*.sql.bak
+mlari-core/exports/
 
 # Ignore vendor folders
 include/vendor/*
