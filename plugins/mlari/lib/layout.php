@@ -5,22 +5,32 @@ require_once __DIR__ . '/client.php';
 function mlari_encabezado(string $titulo, string $vista_activa): void {
     global $config;
     top_header();
-    echo '<link rel="stylesheet" href="assets/mlari.css?v=6">';
+    echo '<link rel="stylesheet" href="assets/mlari.css?v=7">';
     $rol = html_escape(mlari_rol_actual());
     $secciones = array(
-        'index.php'=>'Resumen','panel_red.php'=>'Centro de red + Gemini','elementos.php'=>'Elementos','monitoreo.php'=>'Monitoreo','calidad.php'=>'Calidad',
+        'index.php'=>'Resumen','elementos.php'=>'Elementos','monitoreo.php'=>'Monitoreo','calidad.php'=>'Calidad',
         'modelo.php'=>'Modelo','predicciones.php'=>'Predicciones','alertas.php'=>'Alertas','episodios.php'=>'Episodios',
         'acciones.php'=>'Acciones','intervenciones.php'=>'Intervenciones','atencion.php'=>'Atención',
         'incidentes.php'=>'Incidentes','auditoria.php'=>'Auditoría','exportacion.php'=>'Exportación',
         'laboratorio.php'=>'Laboratorio','configuracion.php'=>'Configuración','asistente.php'=>'IA MLARI',
     );
     echo '<div class="mlari mlari-shell"><header class="mlari-top"><div><span class="eyebrow">MLARI · CABLE MILENIO S.A.C.</span><h1>' . html_escape($titulo) . '</h1></div><div class="mlari-rol">Rol: <strong>' . $rol . '</strong></div></header>';
-    echo '<nav class="mlari-nav2">';
+    echo '<nav class="mlari-nav2" aria-label="Funciones nuevas de MLARI"><span class="mlari-nav-label">Funciones nuevas</span>';
     foreach ($secciones as $archivo => $nombre) {
         $activa = $archivo === $vista_activa ? ' class="activa"' : '';
         echo "<a href=\"$archivo\"$activa>" . html_escape($nombre) . '</a>';
     }
-    echo '</nav><main class="mlari-main">';
+    echo '</nav>';
+    $panel = array(
+        'resumen'=>'Resumen de red','topologia'=>'Topología','dispositivos'=>'Dispositivos','interfaces'=>'Interfaces',
+        'rendimiento'=>'Rendimiento','alertas'=>'Incidencias','diagnostico'=>'Diagnóstico','reportes'=>'Reportes',
+        'configuracion'=>'Configuración de red','ia'=>'IA MLARI',
+    );
+    echo '<nav class="mlari-nav2 mlari-nav-previous" aria-label="Secciones anteriores del panel"><span class="mlari-nav-label">Panel anterior</span>';
+    foreach ($panel as $vista => $nombre) {
+        echo '<a href="index.php#' . html_escape($vista) . '">' . html_escape($nombre) . '</a>';
+    }
+    echo '<a href="asistente.php">Chat Gemini</a></nav><main class="mlari-main">';
 }
 
 function mlari_pie(): void {

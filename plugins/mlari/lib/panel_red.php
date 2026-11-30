@@ -9,6 +9,6 @@ function mlari_panel_red(): void {
       <div id="mlari-error" class="error" hidden></div><div id="mlari-content"></div>
       <aside id="mlari-drawer" class="drawer" hidden><button id="drawer-close" type="button" aria-label="Cerrar detalle">×</button><div id="drawer-content"></div></aside>
     </section>
-    <script defer src="assets/mlari.js?v=6"></script>
+    <script defer src="assets/mlari.js?v=7"></script>
     <?php
 }

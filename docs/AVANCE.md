@@ -57,6 +57,7 @@ Versión guardada: `v20261130162159` (activa, en `mlari-core/models_store/` y en
 
 ### Restauración de la interfaz anterior, 2026-11-30
 
+- Menú superior reorganizado: primera fila «Funciones nuevas» con las pantallas del prototipo; segunda fila «Panel anterior» con enlaces directos a Resumen de red, Topología, Dispositivos, Interfaces, Rendimiento, Incidencias, Diagnóstico, Reportes, Configuración de red, IA MLARI y Chat Gemini. El panel reconoce el enlace directo `index.php#topologia` al cargar.
 - El reemplazo de `plugins/mlari/index.php` había ocultado la barra anterior con Resumen, Topología, Dispositivos, Interfaces, Rendimiento, Incidencias, Diagnóstico, Reportes, Configuración e IA MLARI. Se integró de nuevo en la portada, conservando el resumen predictivo y las páginas nuevas. El panel vuelve a cargar el snapshot de Cacti; verificado en Chrome con 9 dispositivos, 5 operativos y 4 caídos al momento de la revisión.
 - El acceso al chat Gemini vuelve a aparecer en la barra y el componente de chat se carga en las páginas MLARI. La apertura y una respuesta real del chat siguen pendientes de comprobación en navegador; no se atribuye éxito a la integración LLM por este cambio visual.
 
