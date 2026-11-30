@@ -19,6 +19,7 @@ if (($_POST['action'] ?? '') === 'history') {
 }
 $question = trim((string)($_POST['message'] ?? ''));
 if ($question === '' || mb_strlen($question) > 1000) { http_response_code(400); echo json_encode(['error'=>'Escribe un mensaje de hasta 1000 caracteres']); exit; }
+require_once __DIR__.'/lib/auth.php';
 require_once __DIR__.'/lib/assistant.php';
 $state['times'] = array_values(array_filter($state['times'], static fn($t)=>is_int($t) && $t > time()-60));
 if (count($state['times']) >= 4) { http_response_code(429); echo json_encode(['error'=>'Espera un minuto antes de otra consulta.']); exit; }
