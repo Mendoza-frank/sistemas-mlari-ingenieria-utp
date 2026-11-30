@@ -39,7 +39,7 @@
       const data = await response.json();
       pending.remove();
       if (!response.ok || data.error) add('system', data.error || 'No se pudo completar la consulta.');
-      else add('assistant', data.answer + '\n\nDatos consultados: ' + data.devices_consulted + ' · ' + data.context_time);
+      else add('assistant', data.answer + '\n\n(Proveedor: ' + (data.model || 'desconocido') + ')');
     } catch { pending.remove(); add('system', 'No se pudo conectar con el asistente.'); }
     finally { submit.disabled = false; input.focus(); }
   };
