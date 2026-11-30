@@ -22,7 +22,7 @@ $intervenciones = mlari_api_get('/intervenciones');
       <td><?php echo (int)$i['intento']; ?></td>
       <td><?php echo html_escape($i['ts_inicio'] ?? '—'); ?></td>
       <td><?php echo html_escape($i['ts_fin'] ?? '—'); ?></td>
-      <td><?php if (in_array($i['estado'], ['exitosa'])): ?><form method="post"><?php print_csrf('form_int'); ?><input type="hidden" name="intervencion_id" value="<?php echo (int)$i['id']; ?>"><button type="submit">Revertir</button></form><?php endif; ?></td>
+      <td><?php if (in_array($i['estado'], ['exitosa'])): ?><form method="post"><?php mlari_csrf_field(); ?><input type="hidden" name="intervencion_id" value="<?php echo (int)$i['id']; ?>"><button type="submit">Revertir</button></form><?php endif; ?></td>
     </tr>
   <?php endforeach; ?>
   <?php if (!($intervenciones['ok'] && $intervenciones['datos'])): ?><tr><td colspan="8">Sin intervenciones.</td></tr><?php endif; ?>

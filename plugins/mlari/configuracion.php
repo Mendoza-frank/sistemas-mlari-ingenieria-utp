@@ -20,7 +20,7 @@ $rol = mlari_rol_actual();
       <td><?php echo html_escape($c['clave']); ?></td>
       <td><?php echo html_escape($c['valor']); ?></td>
       <?php if ($rol==='Administrador'): ?>
-      <td><form method="post"><?php print_csrf('form_cfg'); ?><input type="hidden" name="clave" value="<?php echo html_escape($c['clave']); ?>"><input name="valor" value="<?php echo html_escape($c['valor']); ?>"><button type="submit">Guardar</button></form></td>
+      <td><form method="post"><?php mlari_csrf_field(); ?><input type="hidden" name="clave" value="<?php echo html_escape($c['clave']); ?>"><input name="valor" value="<?php echo html_escape($c['valor']); ?>"><button type="submit">Guardar</button></form></td>
       <?php endif; ?>
     </tr>
   <?php endforeach; ?>

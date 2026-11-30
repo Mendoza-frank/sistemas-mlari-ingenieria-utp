@@ -27,6 +27,10 @@ function mlari_pie(): void {
     bottom_footer();
 }
 
+function mlari_csrf_field(): void {
+    echo '<input type="hidden" name="__csrf_magic" value="' . html_escape(csrf_get_tokens()) . '">';
+}
+
 function mlari_origen_pill($fila): string {
     $origen = is_array($fila) ? ($fila['origen'] ?? null) : null;
     $etiquetas = array('REAL'=>'Real','LABORATORIO'=>'Laboratorio','SINTETICO'=>'Datos sintéticos');

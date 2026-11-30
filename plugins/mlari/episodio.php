@@ -34,14 +34,14 @@ $rol = mlari_rol_actual();
 </div>
 <div class="panel">
   <h2>Acciones (según tu rol: <?php echo html_escape($rol); ?>)</h2>
-  <form method="post"><?php print_csrf('form_ep'); ?><button type="submit" name="accion" value="diagnosticar">Diagnóstico asistido (LLM)</button></form>
+  <form method="post"><?php mlari_csrf_field(); ?><button type="submit" name="accion" value="diagnosticar">Diagnóstico asistido (LLM)</button></form>
   <?php if (in_array($rol, ['Tecnico','Administrador'])): ?>
-  <form method="post"><?php print_csrf('form_ep'); ?>Interfaz: <input name="interfaz" placeholder="GigabitEthernet0/1"><button type="submit" name="accion" value="decidir">Ejecutar decisión (SSH + verificación)</button></form>
+  <form method="post"><?php mlari_csrf_field(); ?>Interfaz: <input name="interfaz" placeholder="GigabitEthernet0/1"><button type="submit" name="accion" value="decidir">Ejecutar decisión (SSH + verificación)</button></form>
   <?php endif; ?>
-  <form method="post"><?php print_csrf('form_ep'); ?>Motivo: <input name="motivo" required><button type="submit" name="accion" value="escalar">Escalar</button></form>
+  <form method="post"><?php mlari_csrf_field(); ?>Motivo: <input name="motivo" required><button type="submit" name="accion" value="escalar">Escalar</button></form>
   <?php if (in_array($rol, ['Tecnico','Administrador'])): ?>
-  <form method="post"><?php print_csrf('form_ep'); ?>Nota: <input name="nota" required> Acciones manuales: <input name="acciones_manuales"><button type="submit" name="accion" value="atencion">Registrar atención</button></form>
-  <form method="post"><?php print_csrf('form_ep'); ?>Causa: <input name="causa" required> Resolución: <input name="resolucion" required><br>Evidencias (una por línea): <textarea name="evidencias" required></textarea><button type="submit" name="accion" value="cerrar">Cerrar episodio</button></form>
+  <form method="post"><?php mlari_csrf_field(); ?>Nota: <input name="nota" required> Acciones manuales: <input name="acciones_manuales"><button type="submit" name="accion" value="atencion">Registrar atención</button></form>
+  <form method="post"><?php mlari_csrf_field(); ?>Causa: <input name="causa" required> Resolución: <input name="resolucion" required><br>Evidencias (una por línea): <textarea name="evidencias" required></textarea><button type="submit" name="accion" value="cerrar">Cerrar episodio</button></form>
   <?php endif; ?>
 </div>
 <?php else: ?><p>Episodio no encontrado.</p><?php endif; ?>

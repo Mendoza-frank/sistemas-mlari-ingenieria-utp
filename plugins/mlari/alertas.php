@@ -24,7 +24,7 @@ $alertas = mlari_api_get('/alertas');
       <td><?php echo html_escape($a['estado']); ?></td>
       <td>
         <?php if ($a['estado'] !== 'reconocida'): ?>
-        <form method="post" style="display:inline"><?php print_csrf('form_alerta'); ?><input type="hidden" name="alerta_id" value="<?php echo (int)$a['id']; ?>"><button type="submit">Reconocer</button></form>
+        <form method="post" style="display:inline"><?php mlari_csrf_field(); ?><input type="hidden" name="alerta_id" value="<?php echo (int)$a['id']; ?>"><button type="submit">Reconocer</button></form>
         <?php endif; ?>
       </td>
     </tr>

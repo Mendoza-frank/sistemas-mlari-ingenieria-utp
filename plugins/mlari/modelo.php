@@ -15,7 +15,7 @@ $activo = mlari_api_get('/modelo/activo/metricas');
 <div class="panel">
   <h2>Entrenar</h2>
   <form method="post">
-    <?php print_csrf('form_modelo'); ?>
+    <?php mlari_csrf_field(); ?>
     <select name="datos_origen"><option value="SINTETICO">Sintético</option><option value="REAL">Real</option><option value="LABORATORIO">Laboratorio</option></select>
     <button type="submit">Entrenar modelo</button>
   </form>

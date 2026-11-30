@@ -25,7 +25,7 @@ $rol = mlari_rol_actual();
       <td><?php echo $a['autorizada'] ? 'Sí' : 'No (bloqueada)'; ?></td>
       <td><?php echo (int)$a['max_reintentos']; ?></td>
       <?php if ($rol==='Administrador'): ?>
-      <td><form method="post"><?php print_csrf('form_acc'); ?><input type="hidden" name="accion_id" value="<?php echo (int)$a['id']; ?>"><input type="hidden" name="autorizada" value="<?php echo $a['autorizada']?0:1; ?>"><button type="submit"><?php echo $a['autorizada']?'Revocar':'Autorizar'; ?></button></form></td>
+      <td><form method="post"><?php mlari_csrf_field(); ?><input type="hidden" name="accion_id" value="<?php echo (int)$a['id']; ?>"><input type="hidden" name="autorizada" value="<?php echo $a['autorizada']?0:1; ?>"><button type="submit"><?php echo $a['autorizada']?'Revocar':'Autorizar'; ?></button></form></td>
       <?php endif; ?>
     </tr>
   <?php endforeach; ?>

@@ -4,6 +4,7 @@ require_once __DIR__ . '/lib/layout.php';
 require_once __DIR__ . '/lib/auth.php';
 if (!api_plugin_user_realm_auth('laboratorio.php')) { http_response_code(403); exit('Acceso denegado'); }
 mlari_requiere_rol('Administrador');
+set_time_limit(80);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_check_tokens($_POST['__csrf_magic'] ?? '')) {
     $codigo = get_nfilter_request_var('codigo');
@@ -35,7 +36,7 @@ if ($lab['ok'] && isset($lab['datos']['salida_cruda'])) {
       <td><?php echo html_escape($f['modo_efectivo']); ?></td>
       <td>
         <form method="post" style="display:inline">
-          <?php print_csrf('form_lab'); ?>
+          <?php mlari_csrf_field(); ?>
           <input type="hidden" name="codigo" value="<?php echo html_escape($f['codigo']); ?>">
           <button type="submit" name="accion" value="inyectar">Inyectar falla</button>
           <button type="submit" name="accion" value="restaurar">Restaurar</button>

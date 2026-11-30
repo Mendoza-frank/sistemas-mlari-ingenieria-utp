@@ -30,7 +30,7 @@ function mlari_api_request(string $metodo, string $ruta, array $datos = null): a
         CURLOPT_HTTPHEADER => $headers,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 3,
-        CURLOPT_TIMEOUT => 20,
+        CURLOPT_TIMEOUT => str_starts_with($ruta, '/lab/verificar') ? 70 : 20,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
         CURLOPT_FOLLOWLOCATION => false,
     ));

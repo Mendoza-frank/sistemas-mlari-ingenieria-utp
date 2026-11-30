@@ -4,7 +4,7 @@ function plugin_mlari_install() {
     api_plugin_register_hook('mlari', 'draw_navigation_text', 'mlari_navigation', 'setup.php');
     api_plugin_register_hook('mlari', 'page_head', 'mlari_assistant_head', 'setup.php');
     api_plugin_register_hook('mlari', 'page_bottom', 'mlari_assistant_bottom', 'setup.php');
-    mlari_registrar_realms();
+    mlari_setup_realms();
 }
 function plugin_mlari_uninstall() { return true; }
 function plugin_mlari_version() { return array('name'=>'mlari','version'=>'0.3.0','longname'=>'MLARI Centro de Control de Red','author'=>'MLARI','homepage'=>'https://localhost/cacti/','compat'=>'1.2.29'); }
@@ -12,19 +12,19 @@ function plugin_mlari_check_config() { return true; }
 function plugin_mlari_upgrade() {
     api_plugin_register_hook('mlari', 'page_head', 'mlari_assistant_head', 'setup.php');
     api_plugin_register_hook('mlari', 'page_bottom', 'mlari_assistant_bottom', 'setup.php');
-    mlari_registrar_realms();
+    mlari_setup_realms();
     return true;
 }
 
 /* Cuatro realms = cuatro roles MLARI. lib/auth.php lee cuáles tiene el usuario. */
-function mlari_registrar_realms() {
+function mlari_setup_realms() {
     $paginas = 'index.php,api.php,assistant.php,elementos.php,monitoreo.php,calidad.php,modelo.php,'
         . 'predicciones.php,alertas.php,episodios.php,episodio.php,acciones.php,intervenciones.php,'
         . 'atencion.php,incidentes.php,auditoria.php,exportacion.php,laboratorio.php,configuracion.php,asistente.php';
     api_plugin_register_realm('mlari', $paginas, 'MLARI — Acceso general (Investigador)', 1);
-    api_plugin_register_realm('mlari_operador', $paginas, 'MLARI — Operador', 1);
-    api_plugin_register_realm('mlari_tecnico', $paginas, 'MLARI — Técnico', 1);
-    api_plugin_register_realm('mlari_administrador', $paginas, 'MLARI — Administrador', 1);
+    api_plugin_register_realm('mlari', 'mlari_operador.php', 'MLARI — Operador', 0);
+    api_plugin_register_realm('mlari', 'mlari_tecnico.php', 'MLARI — Técnico', 0);
+    api_plugin_register_realm('mlari', 'mlari_administrador.php', 'MLARI — Administrador', 1);
 }
 
 function mlari_assistant_head() {

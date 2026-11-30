@@ -7,9 +7,7 @@ mlari_encabezado('Exportación (CU-18)', 'exportacion.php');
 ?>
 <div class="panel">
   <h2>Exportar</h2>
-  <form method="get" action="<?php echo html_escape(mlari_api_base()); ?>/exportar" target="_blank">
-    <p>Nota: la descarga llama directamente a MLARI Core; esta pantalla no envía el token (solo lo usa el navegador del servidor al listar).</p>
-  </form>
+  <p>La descarga pasa por el servidor MLARI y conserva el token interno fuera del navegador.</p>
   <form method="post" onsubmit="return false;">
     <label>Tipo
       <select id="exp-tipo"><option value="mediciones">Mediciones</option><option value="predicciones">Predicciones</option><option value="alertas">Alertas</option><option value="episodios">Episodios</option><option value="incidentes">Incidentes</option><option value="intervenciones">Intervenciones</option></select>

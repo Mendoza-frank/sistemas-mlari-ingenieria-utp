@@ -1,6 +1,7 @@
 <?php
 include_once '../../include/auth.php';
 require_once __DIR__.'/lib/client.php';
+require_once __DIR__.'/lib/auth.php';
 $action=$_GET['action'] ?? 'snapshot';
 
 if ($action === 'exportar_proxy') {

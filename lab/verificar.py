@@ -17,6 +17,7 @@ import platform
 import socket
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, asdict
 from pathlib import Path
 
@@ -156,7 +157,8 @@ def verificar_elemento(item: dict) -> ResultadoElemento:
 def main() -> int:
     _load_env()
     inventario = cargar_inventario()
-    resultados = [verificar_elemento(item) for item in inventario]
+    with ThreadPoolExecutor(max_workers=min(10, len(inventario))) as pool:
+        resultados = list(pool.map(verificar_elemento, inventario))
 
     if "--json" in sys.argv:
         print(json.dumps([asdict(r) for r in resultados], ensure_ascii=False, indent=2))
