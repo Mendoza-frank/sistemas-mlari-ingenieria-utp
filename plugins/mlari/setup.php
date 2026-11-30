@@ -43,8 +43,36 @@ function mlari_assistant_bottom() {
     echo '<script defer src="' . $base . 'assets/assistant.js?v=4"></script>';
 }
 function mlari_config_arrays() {
-    global $menu;
-    $menu[__('Management')]['plugins/mlari/index.php'] = array('plugins/mlari/index.php' => 'MLARI — Centro de Control');
+    global $menu, $menu_glyphs;
+    $menu['MLARI'] = array(
+        'plugins/mlari/index.php' => 'Resumen MLARI',
+        'plugins/mlari/elementos.php' => 'Elementos',
+        'plugins/mlari/monitoreo.php' => 'Monitoreo',
+        'plugins/mlari/calidad.php' => 'Calidad',
+        'plugins/mlari/modelo.php' => 'Modelo',
+        'plugins/mlari/predicciones.php' => 'Predicciones',
+        'plugins/mlari/alertas.php' => 'Alertas',
+        'plugins/mlari/episodios.php' => 'Episodios',
+        'plugins/mlari/acciones.php' => 'Acciones',
+        'plugins/mlari/intervenciones.php' => 'Intervenciones',
+        'plugins/mlari/atencion.php' => 'Atención',
+        'plugins/mlari/incidentes.php' => 'Incidentes',
+        'plugins/mlari/auditoria.php' => 'Auditoría',
+        'plugins/mlari/exportacion.php' => 'Exportación',
+        'plugins/mlari/laboratorio.php' => 'Laboratorio',
+        'plugins/mlari/configuracion.php' => 'Configuración',
+        'plugins/mlari/asistente.php' => 'Chat Gemini',
+        'plugins/mlari/index.php?vista=topologia' => 'Topología de red',
+        'plugins/mlari/index.php?vista=dispositivos' => 'Dispositivos de red',
+        'plugins/mlari/index.php?vista=interfaces' => 'Interfaces',
+        'plugins/mlari/index.php?vista=rendimiento' => 'Rendimiento',
+        'plugins/mlari/index.php?vista=alertas' => 'Incidencias',
+        'plugins/mlari/index.php?vista=diagnostico' => 'Diagnóstico',
+        'plugins/mlari/index.php?vista=reportes' => 'Reportes de red',
+        'plugins/mlari/index.php?vista=configuracion' => 'Configuración de red',
+        'plugins/mlari/index.php?vista=ia' => 'IA MLARI',
+    );
+    $menu_glyphs['MLARI'] = 'fa fa-network-wired';
 }
 function mlari_navigation($nav) {
     $nav['index.php:'] = array('title'=>'MLARI — Centro de Control','mapping'=>'','url'=>'index.php','level'=>'0');
