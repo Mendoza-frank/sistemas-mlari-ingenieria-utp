@@ -31,7 +31,7 @@ function mlari_assistant_head() {
     global $config;
     if (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/plugins/mlari/')) return;
     if (!api_plugin_user_realm_auth('assistant.php')) return;
-    echo '<link rel="stylesheet" href="' . html_escape($config['url_path']) . 'plugins/mlari/assets/assistant.css?v=4">';
+    echo '<link rel="stylesheet" href="' . html_escape($config['url_path']) . 'plugins/mlari/assets/assistant.css?v=6">';
     echo '<link rel="stylesheet" href="' . html_escape($config['url_path']) . 'plugins/mlari/assets/mlari.css?v=3">';
 }
 function mlari_assistant_bottom() {
@@ -40,7 +40,7 @@ function mlari_assistant_bottom() {
     if (!api_plugin_user_realm_auth('assistant.php')) return;
     $base = html_escape($config['url_path']) . 'plugins/mlari/';
     echo '<div id="mlari-assistant" data-api="' . $base . 'assistant.php" data-csrf="' . html_escape(csrf_get_tokens()) . '"></div>';
-    echo '<script defer src="' . $base . 'assets/assistant.js?v=4"></script>';
+    echo '<script defer src="' . $base . 'assets/assistant.js?v=6"></script>';
 }
 function mlari_config_arrays() {
     global $menu, $menu_glyphs;

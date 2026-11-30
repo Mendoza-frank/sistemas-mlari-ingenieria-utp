@@ -1,8 +1,9 @@
-#mlari-assistant{position:fixed;right:20px;bottom:16px;z-index:9000;font:14px/1.45 'Segoe UI',Arial,sans-serif;color:#eaf9ff}
+#mlari-assistant{position:fixed;right:20px;bottom:20px;z-index:2147483000;font:14px/1.45 'Segoe UI',Arial,sans-serif;color:#eaf9ff}
 #mlari-assistant *{box-sizing:border-box}
 #mlari-assistant button{cursor:pointer}
 .mlari-ai-toggle{background:linear-gradient(120deg,#063455,#0799bb);color:#fff;border:1px solid #49dffa;border-radius:24px;padding:10px 18px;box-shadow:0 4px 18px #051b3270;font-weight:700}
-.mlari-ai-panel{width:min(420px,calc(100vw - 24px));height:min(550px,calc(100vh - 90px));background:#081f38;border:1px solid #37cbe6;border-radius:16px;box-shadow:0 16px 48px #00152599;display:flex;flex-direction:column;overflow:hidden;margin-bottom:10px}
+.mlari-ai-toggle:before{content:'?';display:inline-grid;place-items:center;width:19px;height:19px;margin-right:7px;border:1px solid currentColor;border-radius:50%}
+.mlari-ai-panel{width:min(420px,calc(100vw - 24px));height:min(550px,calc(100vh - 90px));background:#081f38;border:1px solid #37cbe6;border-radius:16px;box-shadow:0 16px 48px #00152599;display:flex;flex-direction:column;overflow:hidden;margin-bottom:10px;position:relative;z-index:2147483000}
 .mlari-ai-panel[hidden]{display:none}
 .mlari-ai-panel header{display:flex;justify-content:space-between;align-items:center;background:#0a4b6c;padding:12px 15px;color:#fff}
 .mlari-ai-close{background:transparent;border:0;color:#fff;font-size:23px}

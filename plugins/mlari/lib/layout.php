@@ -37,8 +37,8 @@ function mlari_pie(): void {
     global $config;
     $base = html_escape($config['url_path']) . 'plugins/mlari/';
     echo '<div id="mlari-assistant" data-api="' . $base . 'assistant.php" data-csrf="' . html_escape(csrf_get_tokens()) . '"></div>';
-    echo '<link rel="stylesheet" href="' . $base . 'assets/assistant.css?v=5">';
-    echo '<script defer src="' . $base . 'assets/assistant.js?v=5"></script>';
+    echo '<link rel="stylesheet" href="' . $base . 'assets/assistant.css?v=6">';
+    echo '<script defer src="' . $base . 'assets/assistant.js?v=6"></script>';
     echo '</main></div>';
     bottom_footer();
 }

@@ -2,7 +2,7 @@
   'use strict';
   const root = document.getElementById('mlari-assistant');
   if (!root) return;
-  root.innerHTML = '<button class="mlari-ai-toggle" type="button" aria-expanded="false">✦ MLARI IA</button><section class="mlari-ai-panel" hidden><header><strong>✦ MLARI IA — Asistente de Redes</strong><button class="mlari-ai-close" type="button" aria-label="Cerrar">×</button></header><div class="mlari-ai-history" role="log" aria-live="polite"></div><div class="mlari-ai-form"><label for="mlari-ai-input">Pregunta sobre tus dispositivos y métricas</label><div><input id="mlari-ai-input" maxlength="1000" autocomplete="off" placeholder="Ej.: ¿Cuál es el estado de R8?"><button type="button">Enviar</button></div></div></section>';
+  root.innerHTML = '<button class="mlari-ai-toggle" type="button" aria-expanded="false">Ayuda MLARI</button><section class="mlari-ai-panel" hidden><header><strong>Asistente de ayuda MLARI</strong><button class="mlari-ai-close" type="button" aria-label="Cerrar">×</button></header><div class="mlari-ai-history" role="log" aria-live="polite"></div><div class="mlari-ai-form"><label for="mlari-ai-input">Consulta sobre la red o MLARI</label><div><input id="mlari-ai-input" maxlength="1000" autocomplete="off" placeholder="Escribe tu consulta…"><button type="button">Enviar</button></div></div></section>';
   const toggle = root.querySelector('.mlari-ai-toggle');
   const panel = root.querySelector('.mlari-ai-panel');
   const history = root.querySelector('.mlari-ai-history');
@@ -39,7 +39,7 @@
       const data = await response.json();
       pending.remove();
       if (!response.ok || data.error) add('system', data.error || 'No se pudo completar la consulta.');
-      else add('assistant', data.answer + '\n\n(Proveedor: ' + (data.model || 'desconocido') + ')');
+      else add('assistant', String(data.answer || '').replace(/\*{1,3}([^*]+)\*{1,3}/g, '$1').replace(/^\s*[-•]\s+/gm, '').replace(/^\s*#{1,6}\s+/gm, '').replace(/\n{3,}/g, '\n\n').trim());
     } catch { pending.remove(); add('system', 'No se pudo conectar con el asistente.'); }
     finally { submit.disabled = false; input.focus(); }
   };
