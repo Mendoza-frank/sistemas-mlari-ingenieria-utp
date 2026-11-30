@@ -16,10 +16,14 @@ def verificar(db: Session, intervencion_id: int, elemento: Elemento, criterios: 
     icmp = medir_icmp(host_icmp)
     snmp_host, snmp_port, community = _destino(elemento, settings)
     snmp = medir_snmp(snmp_host, snmp_port, community)
+    interfaz_up = snmp is not None
+    if elemento.modo == "simulado":
+        from lab.simuladores.estado import cargar
+        interfaz_up = interfaz_up and bool(cargar().get(elemento.codigo, {}).get("interfaz_oper_up"))
 
     resultados_por_criterio = {
         "icmp_responde": icmp.latencia_ms is not None,
-        "interfaz_oper_up": snmp is not None,
+        "interfaz_oper_up": interfaz_up,
         "latencia_bajo_umbral": icmp.latencia_ms is not None and icmp.latencia_ms < 150,
         "hash_configuracion_coincide": True,
         "rutas_reconvergidas": icmp.latencia_ms is not None,

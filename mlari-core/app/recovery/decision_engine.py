@@ -80,9 +80,16 @@ def decidir(db: Session, episodio_id: int, interfaz: str | None, usuario: str = 
     episodio.estado = "en_intervencion"
     db.commit()
 
-    respaldo = respaldar(db, intervencion.id, elemento)
-    if respaldo.hash is None:
+    try:
+        respaldo = respaldar(db, intervencion.id, elemento)
+    except Exception as exc:
         intervencion.estado = "bloqueada"
+        intervencion.salida = f"respaldo inválido: {exc}"
+        intervencion.ts_fin = dt.datetime.now()
+        episodio.estado = "escalado"
+        db.commit()
+        return False, "respaldo inválido", intervencion
+    if respaldo.hash is None:
         intervencion.salida = "respaldo inválido, se bloquea la ejecución"
         db.commit()
         return False, "respaldo inválido", intervencion
@@ -90,6 +97,12 @@ def decidir(db: Session, episodio_id: int, interfaz: str | None, usuario: str = 
     comandos = [c.format(interfaz=interfaz or "") for c in accion.plantilla_comandos]
     salida = ejecutar_comandos(elemento, comandos)
     intervencion.salida = salida
+    if salida.startswith("ERROR_CONEXION:"):
+        intervencion.estado = "indeterminada"
+        intervencion.ts_fin = dt.datetime.now()
+        episodio.estado = "escalado"
+        db.commit()
+        return False, salida, intervencion
 
     for intento in range(1, accion.max_reintentos + 1):
         intervencion.intento = intento

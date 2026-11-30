@@ -13,7 +13,7 @@ PYTHON = Path(sys.executable)
 def main() -> None:
     procesos = [
         subprocess.Popen([str(PYTHON), str(ROOT / "simuladores" / "snmp_agent_sim.py")]),
-        subprocess.Popen([str(PYTHON), str(ROOT / "simuladores" / "ssh_device_sim.py"), "mlari-lab"]),
+        subprocess.Popen([str(PYTHON), str(ROOT / "simuladores" / "ssh_device_sim.py")]),
     ]
     print("[start_lab] laboratorio simulado iniciado (SNMP + SSH). Ctrl+C para detener.")
     try:

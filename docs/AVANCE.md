@@ -55,6 +55,14 @@ Versión guardada: `v20261130162159` (activa, en `mlari-core/models_store/` y en
 
 ## Problemas pendientes / siguiente sesión
 
+### Reanudación Codex, 2026-11-30
+
+- SSH simulado probado en vivo con Netmiko contra R7 (`127.0.0.1:12201`): `show running-config` devolvió la configuración simulada. Se corrigió el prompt Cisco y el procesamiento de líneas; una instancia antigua ocupaba el puerto y se detuvo antes de repetir la prueba.
+- `mlari-core/scripts/verify_recovery.py` ejecutado contra R7 en modo simulado: episodio 12, intervención 3 **exitosa**, un respaldo y dos verificaciones registradas; interfaz operativa tras `no shutdown`.
+- `mlari-core/scripts/demo.py` ejecutado: colector procesó 8 elementos, predicción ML de R7 válida pero negativa (probabilidad 0.00032), detector por umbrales creó episodio 23 y alerta 7. Esto verifica detección por umbral, **no** anticipación ML ni el flujo completo de diagnóstico/cierre.
+- `pytest`: **15/15 pasan** después de corregir la prueba CSV para tolerar mediciones concurrentes y añadir comparación XLSX/CSV.
+- Pendiente: ampliar `demo.py` hasta diagnóstico, decisión, reversión, escalamiento, cierre y exportación en un solo recorrido; verificar 18 pantallas con sesión real de Cacti, revisar diff de `scripts/ss_*.php` y capturar pantallas.
+
 - PDF de la tesis no disponible en el repositorio (ver arriba) — conseguirlo para validar nombres de CU/RF/Tabla 19/Tabla 22/modelo de datos 7.2.5.2.
 - Probar `ssh_device_sim.py` con una conexión SSH real (Netmiko) y ejecutar el flujo completo del motor de decisión (respaldo → SSH → verificación → reversión) contra él.
 - Ejecutar `scripts/demo.py` de punta a punta dejando correr el colector real unos minutos.

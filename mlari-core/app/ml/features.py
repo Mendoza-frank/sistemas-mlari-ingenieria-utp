@@ -12,7 +12,7 @@ def construir_features(df: pd.DataFrame) -> pd.DataFrame:
     for col in METRICAS_BASE:
         if col not in out.columns:
             out[col] = 0.0
-        out[col] = out[col].astype(float).fillna(method="ffill").fillna(0.0)
+        out[col] = out[col].astype(float).ffill().fillna(0.0)
         out[f"{col}_media3"] = out[col].rolling(3, min_periods=1).mean()
         out[f"{col}_std3"] = out[col].rolling(3, min_periods=1).std().fillna(0.0)
         out[f"{col}_lag1"] = out[col].shift(1).fillna(out[col])

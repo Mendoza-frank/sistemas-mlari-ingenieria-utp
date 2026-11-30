@@ -80,7 +80,8 @@ def _atender_cliente(client_sock, direccion, codigo: str, contrasena: str) -> No
         if canal is None:
             return
         servidor.evento.wait(10)
-        canal.send(f"MLARI-LAB SSH simulado ({codigo})\r\n$ ".encode())
+        prompt = f"{codigo}# "
+        canal.send(f"MLARI-LAB SSH simulado ({codigo})\r\n{prompt}".encode())
         buffer = ""
         contexto: dict = {}
         tipo = TIPO.get(codigo, "router")
@@ -88,16 +89,20 @@ def _atender_cliente(client_sock, direccion, codigo: str, contrasena: str) -> No
             datos = canal.recv(1024)
             if not datos:
                 break
-            texto = datos.decode(errors="ignore")
-            if "\r" in texto or "\n" in texto:
-                comando = (buffer + texto).strip()
-                buffer = ""
+            buffer += datos.decode(errors="ignore")
+            while "\r" in buffer or "\n" in buffer:
+                posiciones = [i for i in (buffer.find("\r"), buffer.find("\n")) if i >= 0]
+                indice = min(posiciones)
+                comando, buffer = buffer[:indice].strip(), buffer[indice + 1:]
+                if buffer.startswith("\n") or buffer.startswith("\r"):
+                    buffer = buffer[1:]
                 if comando in ("exit", "quit"):
-                    break
+                    return
+                if not comando:
+                    canal.send(prompt.encode())
+                    continue
                 salida = _procesar_comando(codigo, tipo, comando, contexto)
-                canal.send((salida + "\r\n$ ").encode())
-            else:
-                buffer += texto
+                canal.send((comando + "\r\n" + salida + "\r\n" + prompt).encode())
     except Exception:
         pass
     finally:
@@ -119,7 +124,13 @@ def iniciar(codigo: str, puerto: int, contrasena: str) -> None:
 
 
 def main() -> None:
-    contrasena = sys.argv[1] if len(sys.argv) > 1 else "mlari-lab"
+    if len(sys.argv) > 1:
+        contrasena = sys.argv[1]
+    else:
+        from dotenv import dotenv_values
+        contrasena = dotenv_values(Path(__file__).resolve().parents[2] / ".env").get("SIM_SSH_PASSWORD")
+        if not contrasena:
+            raise RuntimeError("SIM_SSH_PASSWORD falta en .env")
     estado_mod.inicializar()
     hilos = []
     for elemento_id, codigo in ELEMENTOS.items():
