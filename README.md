@@ -1,330 +1,89 @@
-# Cacti ™
+# Sistemas MLARI — Carrera de Ingeniería UTP
 
-[![Cacti Commit Audit](https://github.com/Cacti/cacti/actions/workflows/syntax.yml/badge.svg)](https://github.com/Cacti/cacti/actions/workflows/syntax.yml)
-[![Project Status](http://opensource.box.com/badges/active.svg)](http://opensource.box.com/badges)
-[![Translation Status](https://translate.cacti.net/widgets/cacti/-/core/svg-badge.svg)](https://translate.cacti.net
-"Translation Status")
-[![Average time to resolve an issue](http://isitmaintained.com/badge/resolution/cacti/cacti.svg)](http://isitmaintained.com/project/cacti/cacti
-"Average time to resolve an issue")
-[![Percentage of open issues](http://isitmaintained.com/badge/open/cacti/cacti.svg)](http://isitmaintained.com/project/cacti/cacti
-"Percentage of issues still open")
+**README principal del proyecto MLARI.** Aquí se describen sus funciones, tecnologías, requisitos e instalación. Los archivos de estado técnico son registros históricos y pueden reflejar pruebas anteriores.
 
------------------------------------------------------------------------------
+**Diseño y desarrollo de MLARI:** Eomar Frank, alumno de la Universidad Tecnológica del Perú (UTP). Proyecto académico personal orientado al monitoreo y diagnóstico de una red de laboratorio.
 
-## Running Cacti from the `develop` Branch
+## ¿Qué es MLARI?
 
-### IMPORTANT
+MLARI es un sistema web de control de red. Reúne en un solo panel el inventario de dispositivos, su disponibilidad, las interfaces, los gráficos históricos y el estado de la recolección. Su objetivo es que el usuario pueda identificar rápidamente qué equipo responde, cuándo fue consultado por última vez y qué datos respaldan cada estado.
 
-When using source or by downloading the code directly from the repository, it is
-important to run the database upgrade script if you experience any errors
-referring to missing tables or columns in the database.
+El laboratorio de referencia contiene routers, switches y equipos MikroTik virtualizados en EVE-NG. El mapa representa **12 nodos y 16 enlaces declarados**. Un enlace del dibujo no se considera operativo hasta contar con datos recientes de sus puertos; MLARI lo indica como **no verificado** cuando falta esa evidencia.
 
-Changes to the database are committed to the `cacti.sql` file which is used for
-new installations and committed to the installer database upgrade for existing
-installations. Because the version number does not change until release in the
-`develop` branch, which will result in the database upgrade not running, it is
-important to either use the database upgrade script to force the current version
-or update the version in the database.
+## Funciones del sistema
 
-#### Upgrading from Pre-Cacti 1.x Releases
+| Sección | Qué muestra o permite hacer |
+|---|---|
+| Resumen | Conteo de equipos operativos, caídos y sin datos recientes; fecha del último sondeo. |
+| Topología | Mapa SVG interactivo con filtros, zoom, desplazamiento y posiciones guardadas en el navegador. |
+| Dispositivos | Inventario con búsqueda por nombre o IP, estado, último sondeo y disponibilidad histórica. |
+| Interfaces | Datos SNMP de puertos y aviso cuando el caché de interfaces está desactualizado. |
+| Rendimiento | Gráficos históricos asociados a cada dispositivo. |
+| Alertas | Incidencias y fechas de caída o recuperación ya registradas; esta pantalla no envía notificaciones por sí sola. |
+| Diagnóstico | Estado de la recolección y datos observados del equipo de referencia R8. |
+| Reportes | Resumen de estados y descarga del inventario en CSV. |
+| Configuración | Información del origen de datos, actualización de la vista y restauración del mapa. |
+| IA MLARI | Asistente opcional que analiza el contexto disponible y propone pasos de diagnóstico, sin cambiar la red. |
 
-When Cacti was first developed nearly 20 years ago, MySQL was not as mature as it
-is now.  When The Cacti Group went about engineering Cacti 1.x, a decision was
-made to force users to use the InnoDB storage engine for many of the Tables.  This
-was done as the InnoDB storage engine provides a better user experience when your
-web site has several concurrent logins.  Though a little slower, it also provides
-greater resiliency for the developers.
+Los estados distinguen **alcanzable, caído, recuperando, deshabilitado y datos obsoletos**. El panel actualiza su consulta al servidor cada **60 segundos**. La actualización del navegador no equivale a un nuevo sondeo de red: el recolector debe estar funcionando para generar muestras nuevas.
 
-With that said, there are several changes that you MUST perform to MySQL/MariaDB
-before you upgrade, and a service restart is required.  Depending on your release
-of MariaDB or MySQL, the following settings will either be required, or already
-enabled as default:
+## Tecnologías utilizadas
 
-```
-[mysqld]
+### Frontend
 
-# required for multiple language support
-character-set-server = utf8mb4
-collation-server = utf8mb4_unicode_ci
+- **HTML5 y CSS3:** estructura de las pantallas, diseño adaptable, tablas, indicadores y paneles.
+- **JavaScript sin framework de interfaz:** navegación entre secciones, filtros, búsqueda, detalles de dispositivos y actualización de contenido.
+- **SVG:** dibujo del mapa de topología y sus elementos interactivos.
+- **Fetch API y JSON:** comunicación asíncrona con los servicios del backend.
+- **`localStorage`:** guarda las posiciones personalizadas del mapa en el navegador del usuario.
 
-# Memory tunables - Cacti provides recommendations at upgrade time
-max_heap_table_size = XXX
-max_allowed_packet = 500M
-tmp_table_size = XXX
-join_buffer_size = XXX
-sort_buffer_size = XXX
+### Backend y datos
 
-# important for compatibility
-sql_mode=NO_ENGINE_SUBSTITUTION
+- **PHP 8.2 o superior:** lógica del sistema, páginas, API JSON, exportación CSV y acceso a datos.
+- **MariaDB 10.5 o superior:** inventario, estados, historial de sondeos, caché de interfaces y referencias a gráficos.
+- **Apache en XAMPP:** servidor web para la instalación local en Windows.
+- **ICMP y SNMP:** comprobación de disponibilidad y lectura de información de equipos compatibles.
+- **RRDtool 1.7 o superior:** almacenamiento de series de tiempo y generación de gráficos históricos.
+- **Programador de tareas de Windows:** ejecución periódica del recolector.
+- **Composer 2:** instalación de bibliotecas PHP definidas por el proyecto.
+- **API de Gemini, opcional:** respuestas del asistente IA mediante HTTPS. Requiere una clave propia en `GEMINI_API_KEY`, accesible para Apache. La clave nunca debe guardarse en GitHub.
 
-# innodb settings - Cacti provides recommendations at upgrade time
-innodb_buffer_pool_instances = XXX
-innodb_flush_log_at_trx_commit = 2
-innodb_buffer_pool_size = XXX
-innodb_sort_buffer_size = XXX
-innodb_doublewrite = ON
+## Requisitos antes de instalar
 
-# required
-innodb_file_per_table = ON
-innodb_file_format = Barracuda
-innodb_large_prefix = 1
+Windows de 64 bits, conexión a Internet para descargar dependencias y permisos para instalar programas. El instalador prepara XAMPP, RRDtool, herramientas SNMP y bibliotecas PHP que falten. Para ver datos reales también se necesita acceso de red a los equipos, direcciones y rutas correctas, permisos SNMP y un recolector programado.
 
-# not all version support
-innodb_flush_log_at_timeout = 3
+**EVE-NG es opcional para abrir MLARI.** Solo se necesita si se desea reproducir el laboratorio virtual y recibir telemetría de sus nodos. Si la VM o un equipo están apagados, no habrá muestras nuevas de ellos.
 
-# for SSD's/NVMe
-innodb_read_io_threads = 32
-innodb_write_io_threads = 16
-innodb_io_capacity = 10000
-innodb_io_capacity_max = 20000
-innodb_flush_method = O_DIRECT
+## Instalar desde CMD
+
+```cmd
+git clone https://github.com/Mendoza-frank/sistemas-mlari-ingenieria-utp.git
+cd sistemas-mlari-ingenieria-utp
+instalar-mlari.bat
 ```
 
-The *required* settings are very important.  Otherwise, you will encounter issues
-upgrading.  The settings with XXX, Cacti will provide a recommendation at upgrade time.
-It is not out of the ordinary to have to restart MySQL/MariaDB during the upgrade
-to tune these settings.  Please make special note of this before you begin your upgrade.
+El instalador primero descarga y verifica los componentes faltantes; después inicia su instalación. En un equipo nuevo utiliza una versión de XAMPP con PHP y MariaDB compatibles. **No reemplaza una instalación existente ni sus bases de datos.** Si detecta versiones antiguas, se detiene para que el usuario haga un respaldo y planifique la migración.
 
-Before you upgrade, you should make these required changes, then restart MySQL/MariaDB.  After that, you can save yourself some time and potential errors by running the following scripts (assuming you are using bash):
+Después de instalar las herramientas, crea una base y una cuenta propias, copia `include/config.php.dist` a `include/config.php` y coloca allí los datos de conexión. Termina el asistente web local, activa MLARI, configura el sondeo periódico y agrega los equipos que quieras monitorear. Las credenciales, la configuración local y los datos históricos no se incluyen en el repositorio público.
 
-```
-for table in `mysql -e "SELECT TABLE_NAME FROM information_schema.TABLES WHERE table_schema='cacti' AND engine!='MEMORY'" cacti | grep -v TABLE_NAME`;
-do
-   echo "Converting $table";
-   mysql -e "ALTER TABLE $table ENGINE=InnoDB ROW_FORMAT=Dynamic CHARSET=utf8mb4" cacti;
-done
+Para revisar requisitos sin descargar ni modificar archivos:
+
+```cmd
+powershell -NoProfile -ExecutionPolicy Bypass -File .\instalar-mlari.ps1 -Comprobar
 ```
 
-This will convert any tables that are either InnoDB or MyISAM to Barracuda file format, dynamic row format and utf8mb4.  Note, that if you have been using MySQL or MariaDB without innodb_file_per_table set to on, you might be better in backing up your database, resetting InnoDB by removing your ib* files in the /var/lib/mysql directory, and after which restoring your database and MySQL/MariaDB tables and permissions.  Before you take such a step, you should always practice on a test server until you feel comfortable with the change.
+## Uso diario
 
-Good luck, and enjoy Cacti!
+Inicia Apache y MariaDB en XAMPP, abre la dirección local de MLARI y comprueba que la tarea de recolección esté activa. Enciende aparte los equipos que desees monitorear. Un estado antiguo debe leerse junto con la hora del último sondeo; la pantalla no supone que un enlace funciona solo porque sus extremos aparecen encendidos.
 
-#### Running Database Upgrade Script
+## Archivos del proyecto
 
-```
-sudo -u cacti php -q cli/upgrade_database.php --forcever=`cat include/cacti_version`
-```
+- `README.md`: guía principal que estás leyendo.
+- `instalar-mlari.bat` y `instalar-mlari.ps1`: preparación del entorno Windows.
+- `plugins/mlari/`: interfaz, API, topología y asistente IA de MLARI.
+- `include/config.php.dist`: plantilla de configuración; `include/config.php` contiene datos privados y no se publica.
+- `log/`, `rra/` y `cache/`: datos generados en cada instalación.
 
-#### Updating Cacti Version in Database
+## Licencias
 
-```
-update version set cacti = '1.1.38';
-```
-
-***Note:*** Change the above version to the correct version or risk the
-installer upgrading from a previous version.
-
------------------------------------------------------------------------------
-
-## About
-
-Cacti is a complete network graphing solution designed to harness the power of
-RRDtool's data storage and graphing functionality providing the following
-features:
-
-- Remote and local data collectors
-
-- Device discovery
-
-- Automation of device and graph creation
-
-- Graph and device templating
-
-- Custom data collection methods
-
-- User, group and domain access controls
-
-All of this is wrapped in an intuitive, easy to use interface that makes sense
-for both LAN-sized installations and complex networks with thousands of devices.
-
-Developed in the early 2000s by Ian Berry as a high school project, it has been
-used by thousands of companies and enthusiasts to monitor and manage their
-Enterprise Networks and Data Centers.
-
-## Requirements
-
-Cacti should be able to run on any Linux, UNIX, or Windows based operating
-system with the following requirements:
-
-- PHP 8.2+
-
-- MariaDB 10.5+, MySQL 8.0+
-
-- RRDtool 1.7+
-
-- Net-SNMP 5.9+
-
-- Web Server with PHP support
-
-PHP Must also be compiled as a standalone cgi or cli binary. This is required
-for data gathering via cron.
-
-### php-snmp
-
-We mark the php-snmp module as fully supported, including IPv6 devices and
-SNMPv3 engine IDs and contexts.  If both php-snmp and the Net-SNMP binaries are
-available, php-snmp is used by default; to force the Net-SNMP binaries, set
-`$php_snmp_support = false;` in `include/config.php`.
-
-Full support for the upcoming PHP 8.6 release is planned, which brings
-significant performance improvements that speed up data collection in Script and
-Script Server data input methods.
-
-### RRDtool
-
-RRDtool is available in multiple versions and a majority of them are supported
-by Cacti. Please remember to confirm your Cacti settings for the RRDtool version
-if you having problem rendering graphs.
-
-## Documentation
-
-Documentation is available with the Cacti releases and also available for
-viewing on the [Documentation
-Repository](https://github.com/Cacti/documentation/blob/develop/README.md).
-
-## Contribute
-
-Check out the main [Cacti](http://www.cacti.net) web site for downloads, change
-logs, release notes and more!
-
-### Community forums
-
-Given the large scope of Cacti, the forums tend to generate a respectable amount
-of traffic. Doing your part in answering basic questions goes a long way since
-we cannot be everywhere at once. Contribute to the Cacti community by
-participating on the [Cacti Community Forums](http://forums.cacti.net).
-
-### GitHub Documentation
-
-Get involved in creating and editing Cacti Documentation!  Fork, change and
-submit a pull request to help improve the documentation on
-[GitHub](https://github.com/cacti/documentation).
-
-### GitHub Development
-
-Get involved in development of Cacti! Join the developers and community on
-[GitHub](https://github.com/cacti)!
-
------------------------------------------------------------------------------
-
-## Functionality
-
-### Data Sources
-
-Cacti handles the gathering of data through the concept of data sources. Data
-sources utilize input methods to gather data from devices, hosts, databases,
-scripts, etc...  The possibilities are endless as to the nature of the data you
-are able to collect.  Data sources are the direct link to the underlying RRD
-files; how data is stored within RRD files and how data is retrieved from RRD
-files.
-
-### Graphs
-
-Graphs, the heart and soul of Cacti, are created by RRDtool using the defined
-data sources definition.
-
-### Templating
-
-Bringing it all together, Cacti uses and extensive template system that allows
-for the creation and consumption of portable templates. Graph, data source, and
-RRA templates allow for the easy creation of graphs and data sources out of the
-box.  Along with the Cacti community support, templates have become the standard
-way to support graphing any number of devices in use in today computing and
-networking environments.
-
-### Data Collection (The Poller)
-
-Local and remote data collection support with the ability to set collection
-intervals. Check out ***Data Source Profile*** with in Cacti for more
-information. Data Source Profiles can be applied to graphs at creation time or
-at the data template level.
-
-Remote data collection has been made easy through replication of resources to
-remote data collectors. Even when connectivity to the main Cacti installation is
-lost from remote data collector, it will store collected data until connectivity
-is restored. Remote data collection only requires MySQL and HTTP/HTTPS access
-back to the main Cacti installation location.
-
-### Network Discovery and Automation
-
-Cacti provides administrators a series of network automation functionality in
-order to reduce the time and effort it takes to setup and manage devices.
-
-- Multiple definable network discovery rules
-
-- Automation templates that specify how devices are configured
-
-### Plugin Framework
-
-Cacti is more than a network monitoring system, it is an operations framework
-that allows the extension and augmentation of Cacti functionality. The Cacti
-Group continues to maintain an assortment of plugins.  If you are looking to add
-features to Cacti, there is quite a bit of reference material to choose from on
-GitHub.
-
-### Dynamic Graph Viewing Experience
-
-Cacti allows for many runtime augmentations while viewing graphs:
-
-- Dynamically loaded tree and graph view
-
-- Searching by string, graph and template types
-
-- Viewing augmentation
-
-- Simple time span adjustments
-
-- Convenient sliding time window buttons
-
-- Single click realtime graph option
-
-- Easy graph export to csv
-
-- RRA view with just a click
-
-### User, Groups and Permissions
-
-Support for per user and per group permissions at a per realm (area of Cacti),
-per graph, per graph tree, per device, etc... The permission model in Cacti is
-role based access control (RBAC) to allow for flexible assignment of
-permissions. Support for enforcement of password complexity, password age and
-changing of expired passwords.
-
-## RRDtool Graph Options
-
-Cacti supports most RRDtool graphing abilities including:
-
-### Graph Options
-
-- Full right axis
-
-- Shift
-
-- Dash and dash offset
-
-- Alt y-grid
-
-- No grid fit
-
-- Units length
-
-- Tab width
-
-- Dynamic labels
-
-- Rules legend
-
-- Legend position
-
-### Graph Items
-
-- VDEFs
-
-- Stacked lines
-
-- User definable line widths
-
-- Text alignment
-
------------------------------------------------------------------------------
-Copyright (c) 2004-2026 - The Cacti Group, Inc.
+MLARI conserva los avisos de autoría y las licencias de los componentes de software incluidos. Consulta [LICENSE](LICENSE) y los archivos de licencia correspondientes antes de redistribuir el proyecto.
