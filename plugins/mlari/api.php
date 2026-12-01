@@ -30,6 +30,26 @@ if ($action === 'exportar_proxy') {
 
 if (!api_plugin_user_realm_auth('api.php')) { http_response_code(403); echo json_encode(['error'=>'Acceso denegado']); exit; }
 
+if ($action === 'mlari_get') {
+    $ruta = get_nfilter_request_var('ruta');
+    $rutas_permitidas = array(
+        '#^/elementos$#', '#^/mediciones\?[\w=&]*$#', '#^/calidad/(fallos|ventanas)(\?[\w=&]*)?$#',
+        '#^/modelo/(versiones|activo/metricas)$#', '#^/predicciones(\?[\w=&]*)?$#', '#^/umbral/resultados(\?[\w=&]*)?$#',
+        '#^/alertas(\?[\w=&]*)?$#', '#^/episodios(\?[\w=&]*)?$#', '#^/episodios/\d+$#', '#^/acciones$#',
+        '#^/intervenciones(\?[\w=&]*)?$#', '#^/incidentes(\?[\w=&]*)?$#', '#^/auditoria(\?[\w=&]*)?$#',
+        '#^/configuracion$#', '#^/health$#', '#^/lab/verificar$#',
+    );
+    $permitida = false;
+    foreach ($rutas_permitidas as $patron) { if (preg_match($patron, $ruta)) { $permitida = true; break; } }
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    if (!$permitida) { http_response_code(400); echo json_encode(['error'=>'Ruta no permitida']); exit; }
+    $respuesta = mlari_api_get($ruta);
+    http_response_code($respuesta['ok'] ? 200 : ($respuesta['codigo'] ?: 502));
+    echo json_encode($respuesta['datos'] ?? ['error'=>$respuesta['error'] ?? 'Sin respuesta de MLARI Core'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($action === 'report') {
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="mlari-dispositivos.csv"');
