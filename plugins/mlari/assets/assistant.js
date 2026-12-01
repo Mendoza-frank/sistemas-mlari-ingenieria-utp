@@ -21,7 +21,7 @@
     }
     const p = document.createElement('p'); p.className = 'mlari-ai-message ' + role;
     if(role==='assistant'&&indicator){const icon=document.createElement('span');icon.className='mlari-ai-state-icon';icon.textContent=indicator+' ';p.append(icon);}
-    const pattern = /\[([^\]\n]{1,90})\]\((\/cacti\/(?:graph\.php\?action=view&local_graph_id=\d+|plugins\/mlari\/(?:elementos|monitoreo|calidad|modelo|predicciones|alertas|episodios|laboratorio|configuracion|exportacion|asistente)\.php))\)/g;
+    const pattern = /\[([^\]\n]{1,90})\]\(((?:https?:\/\/[^\/\s)]+)?\/cacti\/(?:graph\.php\?action=view&local_graph_id=\d+|plugins\/mlari\/(?:index|elementos|monitoreo|calidad|modelo|predicciones|alertas|episodios|episodio|acciones|intervenciones|atencion|incidentes|auditoria|laboratorio|configuracion|exportacion|asistente)\.php(?:\?[\w=&]*)?|(?:user_admin|user_group_admin|host|graphs|graph_view|reports_admin|settings|utilities|sites|pollers|about)\.php))\)/g;
     if (role === 'assistant') {
       let start = 0, match;
       while ((match = pattern.exec(text)) !== null) {
