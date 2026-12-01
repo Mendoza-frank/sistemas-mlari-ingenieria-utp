@@ -1,17 +1,18 @@
 #mlari-assistant{position:fixed;right:20px;bottom:20px;z-index:2147483000;font:14px/1.45 'Segoe UI',Arial,sans-serif;color:#eaf9ff}
 #mlari-assistant *{box-sizing:border-box}
 #mlari-assistant button{cursor:pointer}
-.mlari-ai-toggle{background:linear-gradient(120deg,#063455,#0799bb);color:#fff;border:1px solid #49dffa;border-radius:24px;padding:10px 18px;box-shadow:0 4px 18px #051b3270;font-weight:700}
+.mlari-ai-toggle{display:flex;align-items:center;gap:9px;background:linear-gradient(125deg,#0755a5,#087ed0 58%,#00a6c7);color:#fff;border:1px solid #7ceaff;border-radius:18px;padding:10px 16px;box-shadow:0 8px 28px #00284dcc,0 0 0 3px #16bde52b;font-weight:750;letter-spacing:.01em;transition:transform .18s,box-shadow .18s}.mlari-ai-toggle:hover{transform:translateY(-2px);box-shadow:0 12px 34px #00284ddd,0 0 0 5px #16bde544}.mlari-ai-toggle span{font-size:14px}.mlari-ai-toggle small{font-size:10px;border-left:1px solid #ffffff70;padding-left:9px;color:#d7f8ff}
 .mlari-ai-toggle:before{content:'?';display:inline-grid;place-items:center;width:19px;height:19px;margin-right:7px;border:1px solid currentColor;border-radius:50%}
-.mlari-ai-panel{width:min(420px,calc(100vw - 24px));height:min(550px,calc(100vh - 90px));background:#081f38;border:1px solid #37cbe6;border-radius:16px;box-shadow:0 16px 48px #00152599;display:flex;flex-direction:column;overflow:hidden;margin-bottom:10px;position:relative;z-index:2147483000}
+.mlari-ai-panel{width:min(440px,calc(100vw - 24px));height:min(590px,calc(100vh - 90px));background:linear-gradient(160deg,#071b31,#0a2845);border:1px solid #39c9ed;border-radius:20px;box-shadow:0 22px 65px #00101fe0,0 0 0 1px #73e8ff33;display:flex;flex-direction:column;overflow:hidden;margin-bottom:12px;position:relative;z-index:2147483000}
 .mlari-ai-panel[hidden]{display:none}
-.mlari-ai-panel header{display:flex;justify-content:space-between;align-items:center;background:#0a4b6c;padding:12px 15px;color:#fff}
+.mlari-ai-panel header{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(110deg,#0755a5,#087fae);padding:16px 18px;color:#fff}.mlari-ai-panel header strong{display:block;font-size:16px}.mlari-ai-panel header small{display:block;color:#d3f3ff;font-size:11px;margin-top:3px}
 .mlari-ai-close{background:transparent;border:0;color:#fff;font-size:23px}
 .mlari-ai-history{flex:1;overflow:auto;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .mlari-ai-message{margin:0 0 10px;padding:10px 12px;border-radius:11px;background:#153b58}
 .mlari-ai-message.user{background:#086886;margin-left:24px}
 .mlari-ai-message.system{background:#473d29;color:#ffe6aa}
 .mlari-ai-message a{color:#69e4ff;text-decoration:underline}
+.mlari-ai-welcome{padding:14px 15px;margin:0 0 14px;border:1px solid #2c789c;border-radius:14px;background:linear-gradient(135deg,#103c5c,#12324d);box-shadow:inset 3px 0 #23c3e8}.mlari-ai-welcome b{font-size:15px;color:#f2fcff}.mlari-ai-welcome p{margin:7px 0 0;color:#c3dcec;line-height:1.55}.mlari-ai-form>small{display:block;color:#8daabd;font-size:10px;margin-top:8px}.mlari-ai-form input:focus{outline:2px solid #29c8ec;outline-offset:1px}.mlari-ai-form button{background:linear-gradient(120deg,#2ee0e5,#27a9ed);box-shadow:0 3px 12px #0879b855}.mlari-ai-message.assistant{line-height:1.6;background:#113450;border:1px solid #245575;color:#e7f4fb}.mlari-ai-message.user{background:#087fa8;border:1px solid #31c8e5;color:white}
 .mlari-ai-form{border-top:1px solid #285570;padding:12px}
 .mlari-ai-form label{display:block;margin-bottom:7px;color:#b8deed;font-size:12px}
 .mlari-ai-form>div{display:flex;gap:8px}
