@@ -2,7 +2,7 @@
 <?php
 /*
  +-------------------------------------------------------------------------+
- | Copyright (C) 2004-2026 The Cacti Group                                 |
+ | Copyright (C) 2004-2025 The Cacti Group                                 |
  |                                                                         |
  | This program is free software; you can redistribute it and/or           |
  | modify it under the terms of the GNU General Public License             |
@@ -165,11 +165,6 @@ print
 	' uactive:'   . $user_counter_active .
 	' usleeping:' . $user_counter_sleeping;
 
-/**
- * Retrieves the session save path. Used as part of Cacti's scripts functionality.
- *
- * @return mixed The result of the operation, or false on failure.
- */
 function get_session_save_path() {
 	if (session_save_path() !== '') {
 		/* if default temp path is not in use */

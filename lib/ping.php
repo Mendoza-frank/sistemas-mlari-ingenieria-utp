@@ -252,7 +252,7 @@ class Net_Ping
 			} elseif (substr_count(strtolower(PHP_OS), 'aix')) {
 				$result = shell_exec('ping -i ' . ceil($this->timeout/1000) . ' -c ' . $this->retries . ' ' . cacti_escapeshellarg($this->host['hostname']));
 			} elseif (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
-				$result = shell_exec('chcp 437 && ping -w ' . $this->timeout . ' -n ' . $this->retries . ' ' . cacti_escapeshellarg_cmd($this->host['hostname'], true, true));
+				$result = shell_exec('ping -w ' . $this->timeout . ' -n ' . $this->retries . ' ' . cacti_escapeshellarg_cmd($this->host['hostname'], true, true));
 			} else {
 				/* please know, that when running SELinux, httpd will throw
 				 * ping: cap_set_proc: Permission denied
@@ -296,14 +296,12 @@ class Net_Ping
 					return false;
 				}
 			} else {
-				$position = strpos($result, 'Minimum');
-
-				if ($position > 0) {
-					$output  = trim(substr($result, $position));
-					$pieces  = explode(',', $output);
-					$results = explode('=', $pieces[2]);
-
-					$this->ping_status = trim(str_replace('ms', '', $results[1]));
+				/* Windows localizes the summary labels, but keeps TTL in echo replies. */
+				if (preg_match('/\bTTL\s*=\s*\d+\b/i', (string) $result)) {
+					$this->ping_status = '0';
+					if (preg_match('/(?:time|tiempo)\s*[=<]\s*(\d+(?:[.,]\d+)?)\s*ms/i', (string) $result, $matches)) {
+						$this->ping_status = str_replace(',', '.', $matches[1]);
+					}
 					$this->ping_response = __('ICMP Ping Success (%s ms)', $this->ping_status);
 
 					return true;

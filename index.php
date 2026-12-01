@@ -72,7 +72,7 @@ if (read_config_option('hide_console') != 'on') {
 <table role='presentation' class='cactiTable'>
 	<tr class='tableRow'>
 		<td class='textAreaNotes top left'>
-			<?php print __('You are now logged into <a href="%s"><b>Cacti</b></a>. You can follow these basic steps to get started.', 'about.php');?>
+			<?php print __('Bienvenido a <strong>MLARI</strong>. Puedes comenzar con estos pasos básicos:');?>
 
 			<ul>
 				<li><?php print __('<a href="%s">Create devices</a> for network', 'host.php');?></li>

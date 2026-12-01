@@ -83,7 +83,7 @@ if (get_nfilter_request_var('action') == 'login' || $auth_method == 2) {
 	switch ($auth_method) {
 		case '0': // No authentication, should not be reachable
 			$error     = true;
-			$error_msg = __esc('Cacti no longer supports No Authentication mode. Please contact your System Administrator.');
+			$error_msg = __esc('MLARI no permite el modo sin autenticación. Comunícate con el administrador.');
 
 			cacti_log("FATAL: No authentication attempted and not supported.", false, 'AUTH');
 
@@ -200,7 +200,7 @@ if (get_nfilter_request_var('action') == 'login' || $auth_method == 2) {
 		if (!$error && !auth_user_has_access($user)) {
 			/* error */
 			$error     = true;
-			$error_msg = __('You do not have access to any area of Cacti.  Contact your administrator.');
+			$error_msg = __('No tienes acceso a ninguna sección de MLARI. Comunícate con el administrador.');
 
 			cacti_log(sprintf("LOGIN FAILED: User %s with id %s does not have access to any area of Cacti.", $user['username'], $user['id']), false, 'AUTH');
 
@@ -309,7 +309,7 @@ $selectedTheme = get_selected_theme();
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html lang='<?php print CACTI_LOCALE;?>'>
 <head>
-	<?php html_common_header(api_plugin_hook_function('login_title', __('Login to Cacti')));?>
+	<?php html_common_header(api_plugin_hook_function('login_title', 'MLARI | Iniciar sesión'));?>
 	<?php print get_md5_include_css('include/css/auth.css');?>
 </head>
 <body class='loginBody'>
@@ -317,6 +317,8 @@ $selectedTheme = get_selected_theme();
 	<div class='loginCenter'>
 	<div class='loginArea'>
 		<div class='cactiLoginLogo'></div>
+		<div class='mlari-login-brand'><img src='<?php print html_escape($config['url_path']);?>include/themes/modern/images/mlari-logo.png' alt='MLARI Software — Cable Milenio S.A.C.'></div>
+		<div class='mlari-login-heading'>Iniciar sesión</div>
 			<form id='login' name='login' method='post' action='<?php print get_current_page();?>'>
 				<fieldset class='cactiAuthFieldset'>
 				<legend><?php print __('User Login');?></legend>
@@ -332,7 +334,7 @@ $selectedTheme = get_selected_theme();
 				);
 				?>
 				<div class='loginTitle'>
-					<p><?php print __('Enter your Username and Password below');?></p>
+					<p>Accede al centro de monitoreo de Cable Milenio S.A.C.</p>
 				</div>
 				<div class='cactiLogin'>
 					<table role='presentation' class='cactiLoginTable'>
@@ -403,7 +405,7 @@ $selectedTheme = get_selected_theme();
 					<?php } ?>
 						<tr>
 							<td colspan='2'>
-								<input type='submit' class='ui-button ui-corner-all ui-widget' value='<?php print __esc('Login');?>'>
+								<input type='submit' class='ui-button ui-corner-all ui-widget' value='Ingresar'>
 							</td>
 						</tr>
 					</table>

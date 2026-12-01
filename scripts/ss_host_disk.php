@@ -2,7 +2,7 @@
 <?php
 /*
  +-------------------------------------------------------------------------+
- | Copyright (C) 2004-2026 The Cacti Group                                 |
+ | Copyright (C) 2004-2023 The Cacti Group                                 |
  |                                                                         |
  | This program is free software; you can redistribute it and/or           |
  | modify it under the terms of the GNU General Public License             |
@@ -36,18 +36,6 @@ if (!isset($called_by_script_server)) {
 	include_once(dirname(__FILE__) . '/../lib/snmp.php');
 }
 
-/**
- * Handles the ss host disk. Used as part of Cacti's scripts functionality.
- *
- * @param string $hostname The hostname.
- * @param int $host_id The host ID.
- * @param mixed $snmp_auth The SNMP auth.
- * @param string $cmd The cmd.
- * @param string $arg1 The arg1.
- * @param string $arg2 The arg2.
- *
- * @return mixed The result of the operation, or false on failure.
- */
 function ss_host_disk($hostname = '', $host_id = 0, $snmp_auth = '', $cmd = 'index', $arg1 = '', $arg2 = '') {
 	$snmp = explode(':', $snmp_auth);
 	$snmp_version   = $snmp[0];
@@ -155,11 +143,7 @@ function ss_host_disk($hostname = '', $host_id = 0, $snmp_auth = '', $cmd = 'ind
 					$snmp_priv_protocol, $snmp_context, $snmp_port, $snmp_timeout, $ping_retries, SNMP_POLLER);
 
 				if ($snmp_data != '' && $snmp_data < 0) {
-					if ($sau !== '' && is_numeric($sau)) {
-						return ($snmp_data + 4294967296) * $sau;
-					} else {
-						return 'U';
-					}
+					return (abs($snmp_data) + 2147483647) * $sau;
 				} elseif (is_numeric($snmp_data) && is_numeric($sau)) {
 					return $snmp_data * $sau;
 				} elseif (is_numeric($snmp_data) && !$sau) {
@@ -178,13 +162,6 @@ function ss_host_disk($hostname = '', $host_id = 0, $snmp_auth = '', $cmd = 'ind
 	}
 }
 
-/**
- * Handles the ss host disk reindex. Used as part of Cacti's scripts functionality.
- *
- * @param array $arr The arr.
- *
- * @return array An array of results.
- */
 function ss_host_disk_reindex($arr) {
 	$return_arr = array();
 

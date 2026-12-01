@@ -2616,6 +2616,11 @@ function html_common_header($title, $selectedTheme = '') {
 	if ($selectedTheme == '') {
 		$selectedTheme = get_selected_theme();
 	}
+	/* MLARI presentation branding; no authentication or monitoring behavior changes. */
+	$title = preg_replace('/Cacti/i', 'MLARI', $title);
+	if (stripos($title, 'MLARI') === false) {
+		$title = 'MLARI | ' . $title;
+	}
 
 	if ($selectedTheme == 'classic') {
 		print "<meta content='width=device-width, initial-scale=0.5, minimum-scale=0.2, maximum-scale=5' name='viewport'>" . PHP_EOL;
@@ -2626,9 +2631,9 @@ function html_common_header($title, $selectedTheme = '') {
 	?>
 	<meta http-equiv='X-UA-Compatible' content='IE=Edge,chrome=1'>
 	<meta name='apple-mobile-web-app-capable' content='yes'>
-	<meta name='description' content='Monitoring tool of the Internet'>
+	<meta name='description' content='MLARI — Centro Inteligente de Monitoreo de Cable Milenio S.A.C.'>
 	<meta name='mobile-web-app-capable' content='yes'>
-	<meta name="theme-color" content="#161616"/>
+	<meta name="theme-color" content="#082744"/>
 	<meta name='robots' content='noindex,nofollow'>
 	<title><?php print html_escape($title); ?></title>
 	<meta http-equiv='Content-Type' content='text/html;charset=utf-8'>
@@ -2661,13 +2666,13 @@ function html_common_header($title, $selectedTheme = '') {
 		var usePreferredColorTheme='<?php print __esc('Use System Color');?>';
 		var ignorePreferredColorTheme='<?php print __esc('Ignore System Color');?>';
 		var help='<?php print __esc('Help');?>';
-		var cactiHome='<?php print __esc('Cacti Home');?>';
+		var cactiHome='Inicio de MLARI';
 		var cactiConsole='<?php print __esc('Console');?>';
 		var cactiMisc='<?php print __esc('Miscellaneous');?>';
 		var cactiDashboards='<?php print __esc('Dashboards');?>';
 		var cactiGeneral='<?php print __esc('General');?>';
 		var cactiCharts='<?php print __esc('Charts');?>';
-		var cactiProjectPage='<?php print __esc('Cacti Project Page');?>';
+		var cactiProjectPage='MLARI — Cable Milenio S.A.C.';
 		var cactiCommunityForum='<?php print __esc('User Community');?>';
 		var cactiUser='<?php print __esc('User');?>';
 		var cactiDocumentation='<?php print __esc('Documentation');?>';
@@ -2675,7 +2680,7 @@ function html_common_header($title, $selectedTheme = '') {
 		var cactiRRDProxy='<?php print __esc('RRDProxy');?>';
 		var cactiKeyboard='<?php print __esc('Keyboard');?>';
 		var cactiShortcuts='<?php print __esc('Shortcuts');?>';
-		var cactiContributeTo='<?php print __esc('Contribute to the Cacti Project');?>';
+		var cactiContributeTo='Proyecto MLARI';
 		var cactiDevHelp='<?php print __esc('Help in Developing');?>';
 		var cactiDonate='<?php print __esc('Donation & Sponsoring');?>';
 		var cactiProfile='<?php print __esc('Profile');?>';
@@ -2683,8 +2688,8 @@ function html_common_header($title, $selectedTheme = '') {
 		var cactiClient='<?php print __esc('Client');?>';
 		var cactiTranslate='<?php print __esc('Help in Translating');?>';
 		var reportABug='<?php print __esc('Report a bug');?>';
-		var aboutCacti='<?php print __esc('About Cacti');?>';
-		var justCacti='<?php print __esc('Cacti');?>';
+		var aboutCacti='Acerca de MLARI';
+		var justCacti='MLARI';
 		var spikeKillResults='<?php print __esc('SpikeKill Results');?>';
 		var showHideFilter='<?php print __esc('Click to Show/Hide Filter');?>';
 		var clearFilterTitle='<?php print __esc('Clear Current Filter');?>';
@@ -2747,7 +2752,9 @@ function html_common_header($title, $selectedTheme = '') {
 		var zoom_i18n_settings='<?php print __esc('Settings');?>';
 		var zoom_i18n_3rd_button='<?php print __esc('3rd Mouse Button');?>';
 	</script>
-<?php if (file_exists($config['base_path'] . '/include/themes/' . $selectedTheme . '/images/favicon.svg')) { ?>
+<?php if ($selectedTheme == 'modern' && file_exists($config['base_path'] . '/include/themes/modern/images/mlari-favicon.svg')) { ?>
+	<link href='<?php print $config['url_path']; ?>include/themes/modern/images/mlari-favicon.svg' rel='icon' type='image/svg+xml'>
+<?php } elseif (file_exists($config['base_path'] . '/include/themes/' . $selectedTheme . '/images/favicon.svg')) { ?>
 	<link href='<?php print $config['url_path']; ?>include/themes/<?php print $selectedTheme;?>/images/favicon.svg' rel='icon' type='image/svg+xml'>
 <?php } else { ?>
 	<link href='<?php print $config['url_path']; ?>include/themes/<?php print $selectedTheme;?>/images/favicon.ico' rel='shortcut icon'>
@@ -2767,6 +2774,9 @@ function html_common_header($title, $selectedTheme = '') {
 	print get_md5_include_css('include/fa/css/all.css');
 	print get_md5_include_css('include/vendor/flag-icons/css/flag-icons.css');
 	print get_md5_include_css('include/themes/' . $selectedTheme .'/main.css');
+	if ($selectedTheme == 'modern') {
+		print get_md5_include_css('include/themes/modern/mlari-visual.css');
+	}
 	print get_md5_include_css('include/themes/print.css');
 	print get_md5_include_css('include/css/graph_drilldown.css');
 	print get_md5_include_js('include/js/screenfull.js', true);

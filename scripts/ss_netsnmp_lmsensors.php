@@ -35,18 +35,6 @@ if (!isset($called_by_script_server)) {
 # ------------------------------------------------------------------------------------
 # main function
 # ------------------------------------------------------------------------------------
-/**
- * # ------------------------------------------------------------------------------------. Used as
- * part of Cacti's scripts functionality.
- *
- * @param int $host_id The host ID.
- * @param string $sensor_type The sensor type.
- * @param string $cacti_request The cacti request.
- * @param string $data_request The data request.
- * @param string $data_request_key The data request key.
- *
- * @return mixed The result of the operation, or false on failure.
- */
 function ss_netsnmp_lmsensors($host_id = '', $sensor_type = '', $cacti_request = '', $data_request = '', $data_request_key = '') {
 	$host = db_fetch_row_prepared('SELECT *
 		FROM host
@@ -197,22 +185,10 @@ function ss_netsnmp_lmsensors($host_id = '', $sensor_type = '', $cacti_request =
 			(substr($snmp_test, 0, 16) == 'No Such Instance') ||
 			(is_numeric($snmp_test) == false) ||
 			($snmp_test == '')) {
-			if (is_device_debug_enabled($host_id) || read_config_option('spine_log_level') == 2) {
-				cacti_log(sprintf('WARNING: Device with ID %s Does not appear to have lmsensors installed!', $host_id), false, 'LMSENSORS');
-			}
+			cacti_log(sprintf('WARNING: Device with ID %s Does not appear to have lmsensors installed!', $host_id), false, 'LMSENSORS');
 
 			return 'U';
 		} else {
-			# Apply the same scaling as the query path so get requests return the
-			# sensor value rather than the raw milli-unit counter.
-			if (($sensor_type == 'voltage') && ($snmp_test > 2147483647)) {
-				$snmp_test = ($snmp_test - 4294967296);
-			}
-
-			if (($sensor_type == 'voltage') || ($sensor_type == 'temperature')) {
-				$snmp_test = ($snmp_test / 1000);
-			}
-
 			return $snmp_test;
 		}
 	} else {
@@ -236,11 +212,7 @@ function ss_netsnmp_lmsensors($host_id = '', $sensor_type = '', $cacti_request =
 			(substr($snmp_array[0]['value'],0,16) == 'No Such Instance') ||
 			(is_numeric($snmp_array[0]['value']) == false) ||
 			(trim($snmp_array[0]['value']) == '')) {
-
-			if (is_device_debug_enabled($host_id) || read_config_option('spine_log_level') == 2) {
-				cacti_log(sprintf('WARNING: Device with ID %s Does not appear to have lmsensors installed!', $host_id), false, 'LMSENSORS');
-			}
-
+			cacti_log(sprintf('WARNING: Device with ID %s Does not appear to have lmsensors installed!', $host_id), false, 'LMSENSORS');
 			return;
 		}
 
@@ -346,7 +318,7 @@ function ss_netsnmp_lmsensors($host_id = '', $sensor_type = '', $cacti_request =
 						# negative voltage readings must be converted to negative numbers
 						#
 						if (($sensor_type == 'voltage') && ($scratch > 2147483647)) {
-							$scratch = ($scratch - 4294967296);
+							$scratch = ($scratch - 4294967294);
 						}
 
 						#
@@ -382,9 +354,6 @@ function ss_netsnmp_lmsensors($host_id = '', $sensor_type = '', $cacti_request =
 		# generate output
 		#
 		foreach ($sensor_array as $sensor) {
-			# a device value with a line break would start a new output record
-			$sensor = str_replace(array("\r", "\n"), '', $sensor);
-
 			switch ($cacti_request) {
 				case 'index':
 					if (trim($sensor['index']) != '') {
@@ -413,3 +382,4 @@ function ss_netsnmp_lmsensors($host_id = '', $sensor_type = '', $cacti_request =
 		}
 	}
 }
+

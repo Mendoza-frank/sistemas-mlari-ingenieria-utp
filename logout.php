@@ -56,11 +56,11 @@ if (api_plugin_hook_function('custom_logout_message', OPER_MODE_NATIVE) === OPER
 /* Check to see if we are using Web Basic Auth */
 if (get_request_var('action') == 'timeout' || get_request_var('action') == 'disabled' || get_request_var('action') == 'remote') {
 	if (get_request_var('action') == 'timeout') {
-		$message = __('You have been logged out of Cacti due to a session timeout.');
+		$message = __('Tu sesión de MLARI terminó por inactividad.');
 	} elseif (get_request_var('action') == 'disabled') {
-		$message = __('You have been logged out of Cacti due to an account suspension.');
+		$message = __('Tu sesión de MLARI terminó porque la cuenta está suspendida.');
 	} elseif (get_request_var('action') == 'remove') {
-		$message = __('You have been logged out of Cacti due to a Remote Data Collector state change');
+		$message = __('Tu sesión de MLARI terminó por un cambio en el recolector remoto.');
 	} else {
 		$message = '';
 	}
@@ -68,7 +68,7 @@ if (get_request_var('action') == 'timeout' || get_request_var('action') == 'disa
 	print "<!DOCTYPE HTML PUBLIC '-//W3C//DTD HTML 4.01 Transitional//EN' 'http://www.w3.org/TR/html4/loose.dtd'>";
 	print "<html>";
 	print "<head>";
-	html_common_header(__('Logout of Cacti'));
+	html_common_header(__('Salir de MLARI'));
 	print "</head>";
 	print "<body class='logoutBody'>
 	<div class='logoutLeft'></div>

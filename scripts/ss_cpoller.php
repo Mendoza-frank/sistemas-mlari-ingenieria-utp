@@ -2,7 +2,7 @@
 <?php
 /*
  +-------------------------------------------------------------------------+
- | Copyright (C) 2004-2026 The Cacti Group                                 |
+ | Copyright (C) 2004-2025 The Cacti Group                                 |
  |                                                                         |
  | This program is free software; you can redistribute it and/or           |
  | modify it under the terms of the GNU General Public License             |
@@ -33,15 +33,6 @@ if (!isset($called_by_script_server)) {
 	print call_user_func_array('ss_cpoller', $_SERVER['argv']);
 }
 
-/**
- * Handles the ss cpoller. Used as part of Cacti's scripts functionality.
- *
- * @param string $cmd The cmd.
- * @param string $arg1 The arg1.
- * @param string $arg2 The arg2.
- *
- * @return mixed The result of the operation, or false on failure.
- */
 function ss_cpoller($cmd = 'index', $arg1 = '', $arg2 = '') {
 	if ($cmd == 'index') {
 		$collectors = db_fetch_assoc('SELECT id FROM poller ORDER BY id');
@@ -79,7 +70,7 @@ function ss_cpoller($cmd = 'index', $arg1 = '', $arg2 = '') {
 		switch($arg) {
 			case 'recacheTime':
 				$value = '0';
-				$stats = explode(' ', db_fetch_cell_prepared('SELECT value FROM settings WHERE name = ?', array('stats_recache_' . $index)));
+				$stats = explode(' ', db_fetch_cell('SELECT value FROM settings WHERE name="stats_recache_' . $index . '"'));
 
 				foreach($stats as $_stat) {
 					if (preg_match('/^RecacheTime:/', $_stat)) {
@@ -91,7 +82,7 @@ function ss_cpoller($cmd = 'index', $arg1 = '', $arg2 = '') {
 				break;
 			case 'recacheDevices':
 				$value = '0';
-				$stats = explode(' ', db_fetch_cell_prepared('SELECT value FROM settings WHERE name = ?', array('stats_recache_' . $index)));
+				$stats = explode(' ', db_fetch_cell('SELECT value FROM settings WHERE name="stats_recache_' . $index . '"'));
 
 				foreach($stats as $_stat) {
 					if (preg_match('/^DevicesRecached:/', $_stat)) {

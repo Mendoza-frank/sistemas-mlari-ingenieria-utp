@@ -2,7 +2,7 @@
 <?php
 /*
  +-------------------------------------------------------------------------+
- | Copyright (C) 2004-2026 The Cacti Group                                 |
+ | Copyright (C) 2004-2023 The Cacti Group                                 |
  |                                                                         |
  | This program is free software; you can redistribute it and/or           |
  | modify it under the terms of the GNU General Public License             |
@@ -36,184 +36,6 @@ if (!isset($called_by_script_server)) {
 	include_once(dirname(__FILE__) . '/../lib/snmp.php');
 }
 
-if (!function_exists('ss_counter_step')) {
-	/**
-	 * Apply a Counter32/Counter64 wrap-corrected delta to a running total. Counter32 (2^32) fits in
-	 * PHP_INT_MAX on 64-bit but saturates on 32-bit; Counter64 (2^64) overflows PHP_INT on every
-	 * supported runtime. ext-gmp is a Cacti dependency, so prefer arbitrary-precision arithmetic and
-	 * fall back to float (with documented precision loss) only when gmp is unavailable. Returns a
-	 * numeric string. If $running is 'U' or non-numeric, the first computed delta replaces it -- 'U'
-	 * does not persist. Used as part of Cacti's scripts functionality.
-	 *
-	 * @param mixed $running The running.
-	 * @param string $current The current.
-	 * @param string $previous The previous.
-	 * @param string $modulus The modulus.
-	 *
-	 * @return string The resulting string.
-	 */
-	function ss_counter_step($running, string $current, string $previous, string $modulus) : string {
-		/* counters arrive from the device and the state file; anything other
-		 * than an unsigned integer would make gmp_init() throw */
-		if (!ctype_digit($current) || !ctype_digit($previous)) {
-			return 'U';
-		}
-
-		if (!function_exists('gmp_init')) {
-			$cur   = (float) $current;
-			$prev  = (float) $previous;
-			$delta = ($cur >= $prev) ? ($cur - $prev) : ($cur + (float) $modulus - $prev);
-
-			if ($running === 'U' || !is_numeric($running)) {
-				return (string) $delta;
-			}
-
-			return (string) ((float) $running + $delta);
-		}
-
-		$cur  = gmp_init($current);
-		$prev = gmp_init($previous);
-
-		if (gmp_cmp($cur, $prev) >= 0) {
-			$delta = gmp_sub($cur, $prev);
-		} else {
-			$delta = gmp_sub(gmp_add($cur, gmp_init($modulus)), $prev);
-		}
-
-		if ($running === 'U' || !is_numeric((string) $running)) {
-			return gmp_strval($delta);
-		}
-
-		return gmp_strval(gmp_add(gmp_init((string) $running), $delta));
-	}
-}
-
-if (!function_exists('ss_net_snmp_realtime_state_id')) {
-	/**
-	 * Validate the real-time request identifier before using it in a state file.
-	 *
-	 * @param mixed $poller_id The real-time request identifier.
-	 *
-	 * @return string|false The safe identifier, or false when it is invalid.
-	 */
-	function ss_net_snmp_realtime_state_id($poller_id) {
-		if (!is_string($poller_id) && !is_int($poller_id)) {
-			return false;
-		}
-
-		$poller_id = (string) $poller_id;
-
-		return preg_match('/^[a-zA-Z0-9_-]{1,64}$/D', $poller_id) ? $poller_id : false;
-	}
-}
-
-if (!function_exists('ss_net_snmp_state_dir')) {
-	/**
-	 * Return a state directory private to the poller user, creating it when it
-	 * does not exist. Used as part of Cacti's scripts functionality.
-	 *
-	 * The directory lives under the shared system temporary directory, so the
-	 * directory and its parent must be real directories owned by this user and
-	 * closed to other users before state is read from or written to them.
-	 *
-	 * @param string $dir The state directory.
-	 *
-	 * @return string|false The directory, or false when it cannot be trusted.
-	 */
-	function ss_net_snmp_state_dir($dir) {
-		foreach (array(dirname($dir), $dir) as $path) {
-			if (!is_link($path) && !file_exists($path)) {
-				@mkdir($path, 0700);
-			}
-
-			clearstatcache(true, $path);
-
-			if (is_link($path) || !is_dir($path)) {
-				cacti_log("WARNING: State directory '$path' is not a directory", false, 'POLLER');
-
-				return false;
-			}
-
-			if (function_exists('posix_geteuid') && fileowner($path) !== posix_geteuid()) {
-				cacti_log("WARNING: State directory '$path' is owned by another user", false, 'POLLER');
-
-				return false;
-			}
-
-			if ((fileperms($path) & 0077) && !@chmod($path, 0700)) {
-				cacti_log("WARNING: State directory '$path' is open to other users", false, 'POLLER');
-
-				return false;
-			}
-		}
-
-		return $dir;
-	}
-}
-
-if (!function_exists('ss_net_snmp_state_read')) {
-	/**
-	 * Load the previous poll's counters. Used as part of Cacti's scripts functionality.
-	 *
-	 * @param string $file The state file.
-	 *
-	 * @return array|false The decoded state, or false when there is no usable state file.
-	 */
-	function ss_net_snmp_state_read($file) {
-		if (is_link($file) || !is_file($file)) {
-			return false;
-		}
-
-		if (function_exists('posix_geteuid') && fileowner($file) !== posix_geteuid()) {
-			return false;
-		}
-
-		$state = json_decode((string) file_get_contents($file), true);
-
-		return (is_array($state) ? $state : array());
-	}
-}
-
-if (!function_exists('ss_net_snmp_state_write')) {
-	/**
-	 * Replace the state file in one step so a reader never sees a partial
-	 * write. Used as part of Cacti's scripts functionality.
-	 *
-	 * @param string $dir The state directory.
-	 * @param string $file The state file.
-	 * @param string $data The encoded state.
-	 *
-	 * @return bool True when the state file was replaced.
-	 */
-	function ss_net_snmp_state_write($dir, $file, $data) {
-		$temp = tempnam($dir, 'state');
-
-		/* tempnam() falls back to the system directory when $dir is unusable */
-		if ($temp === false || realpath(dirname($temp)) !== realpath($dir)) {
-			if ($temp !== false) {
-				@unlink($temp);
-			}
-
-			return false;
-		}
-
-		if (file_put_contents($temp, $data) === false || !rename($temp, $file)) {
-			@unlink($temp);
-
-			return false;
-		}
-
-		return true;
-	}
-}
-
-/**
- * Handles the ss net SNMP disk io. Used as part of Cacti's scripts functionality.
- *
- * @param mixed $host_id_or_hostname The host ID or hostname.
- *
- * @return string The resulting string.
- */
 function ss_net_snmp_disk_io($host_id_or_hostname = '') {
 	global $environ, $poller_id, $config;
 
@@ -228,12 +50,6 @@ function ss_net_snmp_disk_io($host_id_or_hostname = '') {
 		$host_id = $host_id_or_hostname;
 	}
 
-	$host_id = (int) $host_id;
-
-	if ($host_id <= 0) {
-		return 'reads:0 writes:0';
-	}
-
 	$tmpdir = sys_get_temp_dir();
 
 	if ($environ != 'realtime') {
@@ -241,27 +57,19 @@ function ss_net_snmp_disk_io($host_id_or_hostname = '') {
 		$tmpfile = $host_id . '_io';
 	} else {
 		$tmpdir = $tmpdir . '/cacti-rt/net-snmp-devio';
-		$state_id = ss_net_snmp_realtime_state_id($poller_id);
-
-		if ($state_id === false) {
-			return 'reads:U writes:U';
-		}
-
-		$tmpfile = $host_id . '_' . $state_id . '_io_rt';
+		$tmpfile = $host_id . '_' . $poller_id . '_io_rt';
 	}
 
-	$tmpdir = ss_net_snmp_state_dir($tmpdir);
+	if (!is_dir($tmpdir)) {
+		mkdir($tmpdir, 0777, true);
+	}
 
 	$previous = array();
 	$found    = false;
 
-	if ($tmpdir !== false) {
-		$previous = ss_net_snmp_state_read("$tmpdir/$tmpfile");
-		$found    = ($previous !== false);
-
-		if (!$found) {
-			$previous = array();
-		}
+	if (file_exists("$tmpdir/$tmpfile")) {
+		$previous = json_decode(file_get_contents("$tmpdir/$tmpfile"), true);
+		$found = true;
 	}
 
 	$indexes = array();
@@ -350,8 +158,18 @@ function ss_net_snmp_disk_io($host_id_or_hostname = '') {
 					$reads = 'U';
 				} elseif (!isset($previous["dr$index"])) {
 					$reads = 'U';
+				} elseif ($previous["dr$index"] > $measure['value']) {
+					if ($reads != 'U') {
+						$reads += intval($measure['value']) + 4294967295 - intval($previous["dr$index"]) - intval($previous["dr$index"]);
+					} else {
+						$reads = intval($measure['value']) + 4294967295 - intval($previous["dr$index"]) - intval($previous["dr$index"]);
+					}
 				} else {
-					$reads = ss_counter_step($reads, (string) $measure['value'], (string) $previous["dr$index"], '4294967296');
+					if ($reads != 'U') {
+						$reads += $measure['value'] - $previous["dr$index"];
+					} else {
+						$reads = $measure['value'] - $previous["dr$index"];
+					}
 				}
 
 				$current["dr$index"] = $measure['value'];
@@ -386,17 +204,26 @@ function ss_net_snmp_disk_io($host_id_or_hostname = '') {
 					$writes = 'U';
 				} elseif (!isset($previous["dw$index"])) {
 					$writes = 'U';
+				} elseif ($previous["dw$index"] > $measure['value']) {
+					if ($writes != 'U') {
+						$writes += $measure['value'] + 4294967295 - $previous["dw$index"] - $previous["dw$index"];
+					} else {
+						$writes = $measure['value'] + 4294967295 - $previous["dw$index"] - $previous["dw$index"];
+					}
 				} else {
-					$writes = ss_counter_step($writes, (string) $measure['value'], (string) $previous["dw$index"], '4294967296');
+					if ($writes != 'U') {
+						$writes += $measure['value'] - $previous["dw$index"];
+					} else {
+						$writes = $measure['value'] - $previous["dw$index"];
+					}
 				}
 
 				$current["dw$index"] = $measure['value'];
 			}
 		}
 
-		if ($tmpdir !== false) {
-			ss_net_snmp_state_write($tmpdir, "$tmpdir/$tmpfile", json_encode($current));
-		}
+		$data = json_encode($current);
+		file_put_contents("$tmpdir/$tmpfile", $data);
 	}
 
 	if ($found) {

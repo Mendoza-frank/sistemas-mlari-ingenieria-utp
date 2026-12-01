@@ -8,13 +8,6 @@ if (!isset($called_by_script_server)) {
 	print call_user_func_array('ss_multicpu_avg', $_SERVER['argv']);
 }
 
-/**
- * Handles the ss multicpu avg. Used as part of Cacti's scripts functionality.
- *
- * @param int $device_id The device ID.
- *
- * @return string The resulting string.
- */
 function ss_multicpu_avg($device_id) {
 	$host = db_fetch_row_prepared('SELECT *
 		FROM host
@@ -45,26 +38,17 @@ function ss_multicpu_avg($device_id) {
 		$snmp_retries
 	);
 
-	$load  = 0;
-	$count = 0;
+	$load = 0;
 
 	if (cacti_sizeof($array)) {
 		foreach ($array as $key=>$value)	{
-			/* a device can return a non-numeric value for a processor */
-			if (!is_numeric($value['value'])) {
-				continue;
-			}
-
-			$load += $value['value'];
-			$count++;
+		    $load += $value['value'];
 		}
-	}
-
-	if ($count == 0) {
+	} else {
 		return "load:0\n";
 	}
 
-	$load = $load / $count;
+	$load = $load / cacti_count($array);
 
 	return "load:$load\n";
 }

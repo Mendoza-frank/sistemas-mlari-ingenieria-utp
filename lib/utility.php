@@ -2389,7 +2389,11 @@ function utilities_get_system_memory() {
 		exec('wmic os get TotalVisibleMemorySize', $memInfo['TotalVisibleMemorySize']);
 		if (cacti_sizeof($memInfo)) {
 			foreach ($memInfo as $key => $values) {
-				$memInfo[$key] = $values[1] * 1000;
+				if (isset($values[1]) && is_numeric(trim($values[1]))) {
+					$memInfo[$key] = trim($values[1]) * 1000;
+				} else {
+					unset($memInfo[$key]);
+				}
 			}
 		}
 	} else {

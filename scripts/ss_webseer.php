@@ -2,7 +2,7 @@
 <?php
 /*
  +-------------------------------------------------------------------------+
- | Copyright (C) 2004-2026 The Cacti Group                                 |
+ | Copyright (C) 2004-2025 The Cacti Group                                 |
  |                                                                         |
  | This program is free software; you can redistribute it and/or           |
  | modify it under the terms of the GNU General Public License             |
@@ -33,15 +33,6 @@ if (!isset($called_by_script_server)) {
 	print call_user_func_array('ss_webseer', $_SERVER['argv']);
 }
 
-/**
- * Handles the ss webseer. Used as part of Cacti's scripts functionality.
- *
- * @param string $cmd The cmd.
- * @param string $arg1 The arg1.
- * @param string $arg2 The arg2.
- *
- * @return mixed The result of the operation, or false on failure.
- */
 function ss_webseer($cmd = 'index', $arg1 = '', $arg2 = '') {
 	if ($cmd == 'index') {
 		if (db_table_exists('plugin_webseer_urls')) {
@@ -70,8 +61,7 @@ function ss_webseer($cmd = 'index', $arg1 = '', $arg2 = '') {
 
 				if (cacti_sizeof($arr)) {
 					foreach ($arr as $item) {
-						/* a line break in the name would start a new output record */
-						print $item['id'] . '!' . str_replace(array("\r", "\n"), '', $item['name']) . PHP_EOL;
+						print $item['id'] . '!' . $item['name'] . PHP_EOL;
 					}
 				}
 			}
@@ -79,7 +69,7 @@ function ss_webseer($cmd = 'index', $arg1 = '', $arg2 = '') {
 	} elseif ($cmd == 'get') {
 		$arg   = $arg1;
 		$index = $arg2;
-		$value = 'U';
+		$value = '0';
 
 		if (db_table_exists('plugin_webseer_urls')) {
 			switch($arg) {
@@ -135,8 +125,6 @@ function ss_webseer($cmd = 'index', $arg1 = '', $arg2 = '') {
 			}
 		}
 
-		return ($value === '' || $value === false || $value === null ? 'U' : $value);
+		return (empty($value) ? '0' : $value);
 	}
-
-	return 'U';
 }
