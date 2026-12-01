@@ -13,6 +13,11 @@
   toggle.addEventListener('click', () => setOpen(panel.hidden));
   root.querySelector('.mlari-ai-close').addEventListener('click', () => setOpen(false));
   const add = (role, text) => {
+    if (role === 'system' && text === '__LOADING__') {
+      const box = document.createElement('div'); box.className = 'mlari-ai-loading'; box.setAttribute('role','status');
+      box.innerHTML = '<span class="mlari-ai-spinner" aria-hidden="true"></span><span class="mlari-ai-loading-copy"><b>Analizando tu consulta</b><small>Conectando con MLARI y preparando una respuesta con los datos disponibles…</small><i class="mlari-ai-dots"><u></u><u></u><u></u></i></span>';
+      history.append(box); history.scrollTop = history.scrollHeight; return box;
+    }
     const p = document.createElement('p'); p.className = 'mlari-ai-message ' + role;
     const pattern = /\[([^\]\n]{1,90})\]\((\/cacti\/graph\.php\?action=view&local_graph_id=\d+)\)/g;
     if (role === 'assistant') {
@@ -32,17 +37,26 @@
     const message = input.value.trim();
     if (!message || submit.disabled) return;
     add('user', message); input.value = ''; submit.disabled = true;
-    const pending = add('system', 'Consultando MLARI y Gemini…');
+    const pending = add('system', '__LOADING__');
     try {
       const body = new URLSearchParams({message,__csrf_magic:root.dataset.csrf});
       const response = await fetch(root.dataset.api, {method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body});
       const data = await response.json();
       pending.remove();
       if (!response.ok || data.error) add('system', data.error || 'No se pudo completar la consulta.');
-      else add('assistant', String(data.answer || '').replace(/\*{1,3}([^*]+)\*{1,3}/g, '$1').replace(/^\s*[-•]\s+/gm, '').replace(/^\s*#{1,6}\s+/gm, '').replace(/\n{3,}/g, '\n\n').trim());
-    } catch { pending.remove(); add('system', 'No se pudo conectar con el asistente.'); }
+      else { add('assistant', String(data.answer || '').replace(/\*{1,3}([^*]+)\*{1,3}/g, '$1').replace(/^\s*[-•]\s+/gm, '').replace(/^\s*#{1,6}\s+/gm, '').replace(/\n{3,}/g, '\n\n').trim()); playDoneSound(); }
+    } catch { pending.remove(); add('system', 'No se pudo conectar con el asistente. Comprueba la conexión e inténtalo nuevamente.'); }
     finally { submit.disabled = false; input.focus(); }
   };
+  function playDoneSound() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext(), now = ctx.currentTime;
+      [[660,0],[880,.12]].forEach(([freq,offset])=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=freq;osc.type='sine';gain.gain.setValueAtTime(.0001,now+offset);gain.gain.exponentialRampToValueAtTime(.07,now+offset+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+offset+.14);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+offset);osc.stop(now+offset+.15);});
+      setTimeout(()=>ctx.close(),400);
+    } catch (_) {}
+  }
   submit.addEventListener('click', send);
   input.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); send(); } });
 })();
