@@ -38,8 +38,14 @@ if ($lab['ok'] && isset($lab['datos']['salida_cruda'])) {
         <form method="post" style="display:inline">
           <?php mlari_csrf_field(); ?>
           <input type="hidden" name="codigo" value="<?php echo html_escape($f['codigo']); ?>">
-          <button type="submit" name="accion" value="inyectar">Inyectar falla</button>
-          <button type="submit" name="accion" value="restaurar">Restaurar</button>
+          <input type="hidden" name="accion" value="inyectar">
+          <button type="submit">Inyectar falla</button>
+        </form>
+        <form method="post" style="display:inline">
+          <?php mlari_csrf_field(); ?>
+          <input type="hidden" name="codigo" value="<?php echo html_escape($f['codigo']); ?>">
+          <input type="hidden" name="accion" value="restaurar">
+          <button type="submit">Restaurar</button>
         </form>
       </td>
     </tr>
