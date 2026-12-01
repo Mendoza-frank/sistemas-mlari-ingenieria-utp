@@ -36,9 +36,9 @@ function mlari_encabezado(string $titulo, string $vista_activa): void {
 function mlari_pie(): void {
     global $config;
     $base = html_escape($config['url_path']) . 'plugins/mlari/';
-    echo '<link rel="stylesheet" href="' . $base . 'assets/assistant.css?v=9">';
+    echo '<link rel="stylesheet" href="' . $base . 'assets/assistant.css?v=10">';
     echo '<div id="mlari-assistant" data-api="' . $base . 'assistant.php" data-csrf="' . html_escape(csrf_get_tokens()) . '"><button class="mlari-ai-toggle" type="button" aria-expanded="false" onclick="var p=this.nextElementSibling;p.hidden=!p.hidden;this.setAttribute(\'aria-expanded\',String(!p.hidden))"><span>Asistente MLARI</span><small>Ayuda experta</small></button><section class="mlari-ai-panel" hidden><header><div><strong>Asistente MLARI</strong><small>Ayuda clara para tu operación de red</small></div><button class="mlari-ai-close" type="button" aria-label="Cerrar" onclick="this.closest(\'.mlari-ai-panel\').hidden=true">×</button></header><div class="mlari-ai-history" role="log" aria-live="polite"><div class="mlari-ai-welcome"><b>¿En qué puedo ayudarte?</b><p>Consulta el estado de los equipos, las alertas, las mediciones o el uso de MLARI. Te responderé con información clara y basada en los datos disponibles.</p></div></div><div class="mlari-ai-form"><label for="mlari-ai-input">Escribe tu consulta</label><div><input id="mlari-ai-input" maxlength="1000" autocomplete="off" placeholder="Por ejemplo: ¿qué equipos presentan alertas?"><button type="button">Enviar</button></div><small>Asistente de solo lectura. No ejecuta cambios en la red.</small></div></section></div>';
-    echo '<script defer src="' . $base . 'assets/assistant.js?v=9"></script>';
+    echo '<script defer src="' . $base . 'assets/assistant.js?v=10"></script>';
     echo '</main></div>';
     bottom_footer();
 }
