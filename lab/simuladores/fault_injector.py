@@ -18,6 +18,8 @@ OBJETIVOS_FALLA = {
     "perdida": {"perdida_pct": 70},
     "cpu": {"cpu_pct": 97},
     "interfaz_caida": {"latencia_ms": None, "perdida_pct": 100},
+    # Falla física (p. ej. cable cortado): un "no shutdown" no la corrige.
+    "falla_fisica": {"latencia_ms": None, "perdida_pct": 100},
 }
 
 
@@ -29,15 +31,16 @@ def inyectar(codigo: str, tipo_falla: str, duracion_min: int, degradacion_min: i
     cambios: dict = {"falla_activa": {
         "inicio_ts": time.time(), "duracion_s": degradacion_min * 60, "objetivo": objetivo, "auto_resolver": False,
     }}
-    if tipo_falla == "interfaz_caida":
+    if tipo_falla in ("interfaz_caida", "falla_fisica"):
         cambios["interfaz_admin_up"] = False
         cambios["interfaz_oper_up"] = False
+    cambios["falla_fisica"] = tipo_falla == "falla_fisica"
     estado_mod.actualizar_elemento(codigo, cambios)
     print(f"[fault_injector] falla '{tipo_falla}' inyectada en {codigo}: fase previa {degradacion_min} min, luego degradado {duracion_min} min")
 
 
 def restaurar(codigo: str) -> None:
-    estado_mod.actualizar_elemento(codigo, {"falla_activa": None, "interfaz_admin_up": True, "interfaz_oper_up": True})
+    estado_mod.actualizar_elemento(codigo, {"falla_activa": None, "falla_fisica": False, "interfaz_admin_up": True, "interfaz_oper_up": True})
     print(f"[fault_injector] {codigo} restaurado a baseline")
 
 

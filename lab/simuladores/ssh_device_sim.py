@@ -59,7 +59,8 @@ def _procesar_comando(codigo: str, tipo: str, comando: str, contexto: dict) -> s
         estado_mod.actualizar_elemento(codigo, {"interfaz_admin_up": False, "interfaz_oper_up": False})
         return ""
     if comando in ("no shutdown",) or comando.startswith("/interface enable"):
-        estado_mod.actualizar_elemento(codigo, {"interfaz_admin_up": True, "interfaz_oper_up": True})
+        falla_fisica = bool(estado_mod.cargar().get(codigo, {}).get("falla_fisica"))
+        estado_mod.actualizar_elemento(codigo, {"interfaz_admin_up": True, "interfaz_oper_up": not falla_fisica})
         return ""
     if comando.startswith("clear counters") or comando.startswith("/interface reset-counters"):
         return "Counters cleared"
