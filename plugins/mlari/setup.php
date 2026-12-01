@@ -1,19 +1,21 @@
 <?php
 function plugin_mlari_install() {
-    api_plugin_register_hook('mlari', 'config_arrays', 'mlari_config_arrays', 'setup.php');
-    api_plugin_register_hook('mlari', 'draw_navigation_text', 'mlari_navigation', 'setup.php');
-    api_plugin_register_hook('mlari', 'page_head', 'mlari_assistant_head', 'setup.php');
-    api_plugin_register_hook('mlari', 'page_bottom', 'mlari_assistant_bottom', 'setup.php');
+    mlari_setup_hooks();
     mlari_setup_realms();
 }
 function plugin_mlari_uninstall() { return true; }
 function plugin_mlari_version() { return array('name'=>'mlari','version'=>'0.3.0','longname'=>'MLARI Centro de Control de Red','author'=>'MLARI','homepage'=>'https://localhost/cacti/','compat'=>'1.2.29'); }
 function plugin_mlari_check_config() { return true; }
 function plugin_mlari_upgrade() {
-    api_plugin_register_hook('mlari', 'page_head', 'mlari_assistant_head', 'setup.php');
-    api_plugin_register_hook('mlari', 'page_bottom', 'mlari_assistant_bottom', 'setup.php');
+    mlari_setup_hooks();
     mlari_setup_realms();
     return true;
+}
+function mlari_setup_hooks(): void {
+    api_plugin_register_hook('mlari', 'config_arrays', 'mlari_config_arrays', 'setup.php', true);
+    api_plugin_register_hook('mlari', 'draw_navigation_text', 'mlari_navigation', 'setup.php', true);
+    api_plugin_register_hook('mlari', 'page_head', 'mlari_assistant_head', 'setup.php', true);
+    api_plugin_register_hook('mlari', 'page_bottom', 'mlari_assistant_bottom', 'setup.php', true);
 }
 
 /* Cuatro realms = cuatro roles MLARI. lib/auth.php lee cuáles tiene el usuario. */

@@ -7,17 +7,15 @@ if (PHP_SAPI !== 'cli') {
 require_once dirname(__DIR__, 3) . '/include/global.php';
 require_once dirname(__DIR__) . '/setup.php';
 echo 'Menú tras iniciar Cacti: ' . count($menu['MLARI'] ?? array()) . "\n";
-function mlari_setup_menu_hooks(): void {
-    api_plugin_register_hook('mlari', 'config_arrays', 'mlari_config_arrays', 'setup.php', true);
-    api_plugin_register_hook('mlari', 'draw_navigation_text', 'mlari_navigation', 'setup.php', true);
-}
-mlari_setup_menu_hooks();
+mlari_setup_hooks();
 mlari_setup_realms();
 echo "Realms MLARI sincronizados\n";
 $menu_hook = db_fetch_cell_prepared("SELECT status FROM plugin_hooks WHERE name = 'mlari' AND hook = 'config_arrays'");
 echo 'Menú MLARI registrado: ' . ($menu_hook == 1 ? 'sí' : 'no') . "\n";
 $plugin_status = db_fetch_cell_prepared("SELECT status FROM plugin_config WHERE directory = 'mlari'");
 echo 'Estado del plugin en Cacti: ' . ($plugin_status === false ? 'sin registro' : $plugin_status) . "\n";
+$hooks = db_fetch_assoc("SELECT hook, status FROM plugin_hooks WHERE name = 'mlari' AND hook IN ('page_head', 'page_bottom')");
+foreach ($hooks as $hook) echo 'Hook global ' . $hook['hook'] . ': ' . $hook['status'] . "\n";
 $menu = array();
 api_plugin_hook('config_arrays');
 echo 'Entradas del menú obtenidas por hook: ' . count($menu['MLARI'] ?? array()) . "\n";
