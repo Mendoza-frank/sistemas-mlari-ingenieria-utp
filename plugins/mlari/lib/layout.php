@@ -36,9 +36,9 @@ function mlari_encabezado(string $titulo, string $vista_activa): void {
 function mlari_pie(): void {
     global $config;
     $base = html_escape($config['url_path']) . 'plugins/mlari/';
-    echo '<div id="mlari-assistant" data-api="' . $base . 'assistant.php" data-csrf="' . html_escape(csrf_get_tokens()) . '"></div>';
-    echo '<link rel="stylesheet" href="' . $base . 'assets/assistant.css?v=6">';
-    echo '<script defer src="' . $base . 'assets/assistant.js?v=6"></script>';
+    echo '<link rel="stylesheet" href="' . $base . 'assets/assistant.css?v=7">';
+    echo '<div id="mlari-assistant" data-api="' . $base . 'assistant.php" data-csrf="' . html_escape(csrf_get_tokens()) . '"><button class="mlari-ai-toggle" type="button" aria-expanded="false" onclick="var p=this.nextElementSibling;p.hidden=!p.hidden;this.setAttribute(\'aria-expanded\',String(!p.hidden))">Ayuda MLARI</button><section class="mlari-ai-panel" hidden><header><strong>Asistente de ayuda MLARI</strong><button class="mlari-ai-close" type="button" aria-label="Cerrar" onclick="this.closest(\'.mlari-ai-panel\').hidden=true">×</button></header><div class="mlari-ai-history" role="log" aria-live="polite"></div><div class="mlari-ai-form"><label for="mlari-ai-input">Consulta sobre la red o MLARI</label><div><input id="mlari-ai-input" maxlength="1000" autocomplete="off" placeholder="Escribe tu consulta"><button type="button">Enviar</button></div></div></section></div>';
+    echo '<script defer src="' . $base . 'assets/assistant.js?v=7"></script>';
     echo '</main></div>';
     bottom_footer();
 }
