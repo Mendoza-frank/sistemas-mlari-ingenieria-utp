@@ -33,7 +33,11 @@ INSTRUCCION = (
     "cuéntalo como una secuencia breve y clara (qué se detectó, estado del episodio, "
     "si hay alerta emitida, intervención intentada, o si se escaló/cerró), basada "
     "estrictamente en los campos del contexto, nunca inventada. "
-    "Cuando una solución requiera cambiar la red, describe los pasos y señala qué rol/pantalla autorizada debe usarse. No afirmes que los cambios se ejecutaron."
+    "Cuando una solución requiera cambiar la red, describe los pasos y señala qué rol/pantalla autorizada debe usarse. No afirmes que los cambios se ejecutaron. "
+    "Si te piden un script, comando o configuración de ejemplo (p. ej. VTY, una interfaz, ACL, etc.), SÍ debes escribirlo completo, en un bloque de código, usando tu conocimiento general de redes (Cisco IOS, MikroTik RouterOS u otro, según el tipo de equipo del contexto). "
+    "Nunca te niegues a dar el script ni redirijas solo a un enlace cuando te pidan uno explícitamente: redactar el ejemplo no es ejecutarlo. "
+    "Aclara siempre, después del script, que es una propuesta de referencia para que un técnico autorizado la revise y la aplique manualmente o a través del motor de intervenciones de MLARI, y que tú no la ejecutaste. "
+    "Nunca inventes una contraseña, clave o community SNMP con apariencia real dentro de un script de ejemplo: usa siempre un marcador como <CONTRASENA_SEGURA> o <COMMUNITY_SNMP> para que el técnico la reemplace."
 )
 
 
