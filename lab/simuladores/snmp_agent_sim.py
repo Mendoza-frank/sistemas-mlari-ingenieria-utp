@@ -43,32 +43,42 @@ SYS_DESCR = {
 }
 
 
-def _ramp(valor_base: float, valor_falla: float, progreso: float) -> float:
+def _ramp(valor_base: float, valor_falla: float | None, progreso: float) -> float | None:
+    if valor_falla is None:
+        # Objetivo "sin valor" (p. ej. interfaz caída: no hay latencia que medir).
+        return None if progreso >= 1.0 else valor_base
     progreso = max(0.0, min(1.0, progreso))
     return valor_base + (valor_falla - valor_base) * progreso
 
 
 def _actualizar_baseline_periodicamente(community: str) -> None:
     while True:
-        estado = estado_mod.cargar()
-        for codigo, valores in estado.items():
-            falla = valores.get("falla_activa")
-            base = estado_mod.BASELINE.get(codigo, {})
-            if falla:
-                transcurrido = time.time() - falla["inicio_ts"]
-                progreso = transcurrido / max(1, falla["duracion_s"])
-                for campo in ("cpu_pct", "trafico_in_bps", "trafico_out_bps", "latencia_ms", "perdida_pct", "jitter_ms"):
-                    if campo in falla.get("objetivo", {}):
-                        valores[campo] = _ramp(base.get(campo, 0), falla["objetivo"][campo], progreso)
-                if progreso >= 1.0 and falla.get("auto_resolver"):
-                    valores["falla_activa"] = None
-            else:
-                for campo in ("cpu_pct", "trafico_in_bps", "trafico_out_bps"):
-                    if campo in base:
-                        ruido = 1 + random.uniform(-0.05, 0.05)
-                        valores[campo] = max(0, base[campo] * ruido)
-        estado_mod.guardar(estado)
+        try:
+            _paso_baseline()
+        except Exception as exc:  # un error puntual no debe detener la simulación
+            print(f"[snmp_agent_sim] error actualizando estado: {exc}", file=sys.stderr)
         time.sleep(5)
+
+
+def _paso_baseline() -> None:
+    estado = estado_mod.cargar()
+    for codigo, valores in estado.items():
+        falla = valores.get("falla_activa")
+        base = estado_mod.BASELINE.get(codigo, {})
+        if falla:
+            transcurrido = time.time() - falla["inicio_ts"]
+            progreso = transcurrido / max(1, falla["duracion_s"])
+            for campo in ("cpu_pct", "trafico_in_bps", "trafico_out_bps", "latencia_ms", "perdida_pct", "jitter_ms"):
+                if campo in falla.get("objetivo", {}):
+                    valores[campo] = _ramp(base.get(campo, 0), falla["objetivo"][campo], progreso)
+            if progreso >= 1.0 and falla.get("auto_resolver"):
+                valores["falla_activa"] = None
+        else:
+            for campo in ("cpu_pct", "trafico_in_bps", "trafico_out_bps"):
+                if campo in base:
+                    ruido = 1 + random.uniform(-0.05, 0.05)
+                    valores[campo] = max(0, base[campo] * ruido)
+    estado_mod.guardar(estado)
 
 
 class AgenteSNMP(asyncio.DatagramProtocol):
