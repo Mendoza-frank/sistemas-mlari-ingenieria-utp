@@ -2,7 +2,7 @@
   'use strict';
   const root = document.getElementById('mlari-assistant');
   if (!root) return;
-  root.innerHTML = '<button class="mlari-ai-toggle" type="button" aria-expanded="false"><span>Asistente MLARI</span><small>Ayuda experta</small></button><section class="mlari-ai-panel" hidden><header><div><strong>Asistente MLARI</strong><small>Ayuda clara para tu operación de red</small></div><button class="mlari-ai-close" type="button" aria-label="Cerrar">×</button></header><div class="mlari-ai-history" role="log" aria-live="polite"><div class="mlari-ai-welcome"><b>¿En qué puedo ayudarte?</b><p>Consulta el estado de los equipos, las alertas, las mediciones o el uso de MLARI. Te responderé con información clara y basada en los datos disponibles.</p></div></div><div class="mlari-ai-form"><label for="mlari-ai-input">Escribe tu consulta</label><div><input id="mlari-ai-input" maxlength="1000" autocomplete="off" placeholder="Por ejemplo: ¿qué equipos presentan alertas?"><button type="button">Enviar</button></div><small>Asistente de solo lectura. No ejecuta cambios en la red.</small></div></section>';
+  root.innerHTML = '<button class="mlari-ai-toggle" type="button" aria-expanded="false"><span>Asistente MLARI</span><small>Ayuda experta</small></button><section class="mlari-ai-panel" hidden><header><div><strong>Asistente MLARI</strong><small>Diagnóstico, recomendaciones y guía de solución</small></div><button class="mlari-ai-close" type="button" aria-label="Cerrar">×</button></header><div class="mlari-ai-history" role="log" aria-live="polite"><div class="mlari-ai-welcome"><b>¿En qué puedo ayudarte?</b><p>Consulta alertas y mediciones, pide orientación para resolver incidencias o encuentra la pantalla adecuada. Recibirás recomendaciones basadas en los datos disponibles.</p></div></div><div class="mlari-ai-form"><label for="mlari-ai-input">Escribe tu consulta</label><div><input id="mlari-ai-input" maxlength="1000" autocomplete="off" placeholder="Por ejemplo: ayúdame a revisar las alertas de red"><button type="button">Enviar</button></div><small>Puedo guiarte y enlazar a las funciones de MLARI. Los cambios de red requieren autorización.</small></div></section>';
   const toggle = root.querySelector('.mlari-ai-toggle');
   const panel = root.querySelector('.mlari-ai-panel');
   const history = root.querySelector('.mlari-ai-history');
@@ -21,12 +21,12 @@
     }
     const p = document.createElement('p'); p.className = 'mlari-ai-message ' + role;
     if(role==='assistant'&&indicator){const icon=document.createElement('span');icon.className='mlari-ai-state-icon';icon.textContent=indicator+' ';p.append(icon);}
-    const pattern = /\[([^\]\n]{1,90})\]\((\/cacti\/graph\.php\?action=view&local_graph_id=\d+)\)/g;
+    const pattern = /\[([^\]\n]{1,90})\]\((\/cacti\/(?:graph\.php\?action=view&local_graph_id=\d+|plugins\/mlari\/(?:elementos|monitoreo|calidad|modelo|predicciones|alertas|episodios|laboratorio|configuracion|exportacion|asistente)\.php))\)/g;
     if (role === 'assistant') {
       let start = 0, match;
       while ((match = pattern.exec(text)) !== null) {
         p.append(document.createTextNode(text.slice(start, match.index)));
-        const a = document.createElement('a'); a.href = match[2]; a.textContent = match[1]; a.target = '_blank'; a.rel = 'noopener'; p.append(a);
+        const a = document.createElement('a'); a.href = match[2]; a.textContent = match[1]; a.rel = 'noopener'; p.append(a);
         start = pattern.lastIndex;
       }
       p.append(document.createTextNode(text.slice(start)));
