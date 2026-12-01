@@ -7,6 +7,21 @@ pruebas, señalar qué archivo corregir) y el de **Codex** es **programar** los
 cambios. Este archivo es la memoria compartida para que Codex no tenga que
 re-descubrir nada de lo que ya se decidió o se probó.
 
+**Bug crítico de patrón, ya corregido donde se encontró — revísalo si tocas
+cualquier formulario de plugins/mlari/\*.php:** el JS de CSRF de Cacti
+reenvía los formularios con `form.submit()`, lo que descarta qué botón los
+disparó (el "submitter" del formulario). Un botón
+`<button type="submit" name="accion" value="X">` por lo tanto **nunca**
+llega al servidor con `accion=X` — el campo simplemente no está en
+`$_POST`, sin error visible. La regla: todo valor que una acción necesite
+debe ir en un `<input type="hidden" name="..." value="...">` dentro del
+formulario, nunca en el `name`/`value` del propio botón. Ya corregido en
+`episodio.php` y `laboratorio.php`; el resto de páginas (`acciones.php`,
+`alertas.php`, `configuracion.php`, `intervenciones.php`, `modelo.php`) ya
+usaban ese patrón correcto desde que se escribieron. Verificado con
+Chrome real (no solo curl): sin el fix, clic real en el botón → nada pasa,
+sin mensaje de error; con el fix, llega a FastAPI y persiste en BD.
+
 No reinventes decisiones ya tomadas abajo sin una razón nueva. Si encuentras
 algo que contradice este documento, actualízalo.
 
