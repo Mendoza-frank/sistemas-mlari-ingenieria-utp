@@ -17,7 +17,7 @@ if ($action === 'exportar_proxy') {
 
     $ch = curl_init(mlari_api_base() . $ruta);
     curl_setopt_array($ch, array(
-        CURLOPT_HTTPHEADER => array('X-MLARI-Token: ' . mlari_api_token(), 'X-MLARI-Role: ' . mlari_rol_actual()),
+        CURLOPT_HTTPHEADER => array('X-MLARI-Token: ' . mlari_api_token(), 'X-MLARI-Role: ' . mlari_rol_actual(), 'X-MLARI-User: ' . mlari_usuario_actual()),
         CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 30,
     ));
     $cuerpo = curl_exec($ch);

@@ -19,5 +19,10 @@ function mlari_requiere_rol(string $minimo): void {
 }
 
 function mlari_usuario_actual(): string {
-    return $_SESSION['sess_user_id_name'] ?? ('uid:' . ($_SESSION['sess_user_id'] ?? 'desconocido'));
+    if (!empty($_SESSION['sess_user_id_name'])) {
+        return $_SESSION['sess_user_id_name'];
+    }
+    $uid = $_SESSION['sess_user_id'] ?? 0;
+    $nombre = $uid ? db_fetch_cell_prepared('SELECT username FROM user_auth WHERE id = ?', array($uid)) : '';
+    return $nombre ?: ('uid:' . ($uid ?: 'desconocido'));
 }
