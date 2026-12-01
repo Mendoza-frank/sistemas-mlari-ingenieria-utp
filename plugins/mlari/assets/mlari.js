@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const root=document.getElementById('mlari'), content=document.getElementById('mlari-content'), drawer=document.getElementById('mlari-drawer');
-const base='../../', api='api.php'; const views=['resumen','topologia','dispositivos','interfaces','rendimiento','alertas','diagnostico','reportes','configuracion','ia']; const requestedView=location.hash.slice(1)||new URLSearchParams(location.search).get('vista'); let snapshot=null, view=views.includes(requestedView)?requestedView:'resumen', selected=null, details={};
+const base='../../', api='api.php'; const views=['resumen','topologia','dispositivos','interfaces','rendimiento','alertas','diagnostico','reportes','configuracion','ia']; const requestedView=location.hash.slice(1)||new URLSearchParams(location.search).get('vista'); let snapshot=null, view=views.includes(requestedView)?requestedView:'topologia', selected=null, details={};
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stateName={up:'Alcanzable (MLARI)',down:'Caído (MLARI)',recovering:'Recuperando',stale:'Datos obsoletos',disabled:'Deshabilitado',unknown:'Desconocido',unverified:'No verificado'};
 const fmtTime=v=>v&&v!=='0000-00-00 00:00:00'?esc(v):'Sin registro';
